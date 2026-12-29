@@ -12,6 +12,7 @@
     --sheet: #f4f2f8; --card: #ffffff; --fg: #2b2635; --muted: #7a7388; --line: #e4e0ec;
     --peach: #eba48c; --peach-ink: #3d1d12; --teal: #3f8f8c; --track: #e4e0ec;
     --again: #b42318; --code-bg: #f1eef6; --shadow: 0 10px 30px rgba(30, 10, 60, .18);
+    --link: #4a2386; --note-bg: #fdecea; --note-fg: #8a1c12;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -20,6 +21,7 @@
       --sheet: #150d24; --card: #2a2042; --fg: #eee9f7; --muted: #a59cba; --line: #3d3259;
       --peach: #eba48c; --peach-ink: #3d1d12; --teal: #5cc2bd; --track: #3d3259;
       --again: #ff8a80; --code-bg: #1f1733; --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+      --link: #cbb8f5; --note-bg: #3a1e2a; --note-fg: #ffb4a8;
     }
   }
   * { box-sizing: border-box; }
@@ -96,6 +98,14 @@
     display: block; width: 100%; min-height: 88px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px;
     background: var(--sheet); resize: vertical;
   }
+  .missed-note { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: var(--note-bg); color: var(--note-fg); font-size: .9rem; }
+  .more { margin-top: 16px; padding-top: 4px; border-top: 1px solid var(--line); }
+  .more summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 600; color: var(--link); list-style: none; }
+  .more summary::-webkit-details-marker { display: none; }
+  .more summary::before { content: "▸"; transition: transform .2s ease; }
+  .more[open] summary::before { transform: rotate(90deg); }
+  .more-text { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; animation: rise .25s ease; }
+  .read-more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: var(--link); font-weight: 600; overflow-wrap: anywhere; }
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .a, pre { animation: none; } .bar > span { transition: none; } }
 
@@ -148,7 +158,10 @@
 const STORAGE_KEY = "flashcards-progress-v1";
 // After "Got it", a card in box N is next due in INTERVAL_DAYS[N - 1] days.
 const INTERVAL_DAYS = [1, 3, 7, 14, 30];
-const DECK_ORDER = ["Big O", "Stacks", "Problems", "JS / Node", "Interview"];
+const DECK_ORDER = [
+  "Big O", "Stacks", "Linked lists", "Trees", "Hash maps", "Recursion & sorting",
+  "Problems", "JS / Node", "SQL", "OOP", "Interview",
+];
 const ALL = "All";
 
 const ICONS = {
@@ -162,7 +175,8 @@ const TAB_LABELS = { decks: "Decks", review: "Review", browse: "Browse" };
 
 const cards = Array.isArray(window.CARDS) ? window.CARDS : [];
 const progress = loadProgress();
-const state = { view: "decks", deck: ALL, queue: [], sessionSize: 0, revealed: false, typedAnswer: "" };
+// `missed`: the user just pressed "Again" on a card that has an explanation, so it stays up as a refresher.
+const state = { view: "decks", deck: ALL, queue: [], sessionSize: 0, revealed: false, typedAnswer: "", missed: false };
 
 const $view = document.getElementById("view");
 const $tabs = [...document.querySelectorAll(".tab")];
@@ -208,22 +222,39 @@ function buildQueue() {
   const visible = cardsIn(state.deck);
   state.queue = [...visible.filter(isDue), ...visible.filter(isNew)];
   state.sessionSize = state.queue.length;
+  resetCardState();
+}
+
+function resetCardState() {
   state.revealed = false;
   state.typedAnswer = "";
+  state.missed = false;
 }
 
 function grade(gotIt) {
-  const card = state.queue.shift();
+  const card = state.queue[0];
   if (gotIt) {
     const box = Math.min((progress[card.id]?.box ?? 0) + 1, INTERVAL_DAYS.length);
     progress[card.id] = { box, due: localDate(INTERVAL_DAYS[box - 1]) };
+    state.queue.shift();
   } else {
     progress[card.id] = { box: 0, due: localDate() };
-    state.queue.push(card);
+    if (card.more || card.link) {
+      saveProgress();
+      state.missed = true;
+      render();
+      return;
+    }
+    state.queue.push(state.queue.shift());
   }
   saveProgress();
-  state.revealed = false;
-  state.typedAnswer = "";
+  resetCardState();
+  render();
+}
+
+function nextAfterMiss() {
+  state.queue.push(state.queue.shift());
+  resetCardState();
   render();
 }
 
@@ -260,6 +291,24 @@ function codeBlock(code) {
   const pre = el("pre");
   pre.append(el("code", "", code));
   return pre;
+}
+
+function learnMore(card, { open }) {
+  const nodes = [];
+  if (card.more) {
+    const details = el("details", "more");
+    details.open = open;
+    details.append(el("summary", "", "Explain in more detail"), richText(el("p", "more-text"), card.more));
+    nodes.push(details);
+  }
+  if (card.link && /^https?:\/\//.test(card.link.url)) {
+    const a = el("a", "read-more", `Read more: ${card.link.label || card.link.url} ↗`);
+    a.href = card.link.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    nodes.push(a);
+  }
+  return nodes;
 }
 
 function progressBar(done, total) {
@@ -355,11 +404,15 @@ function renderCard(card) {
     return box;
   }
 
+  if (state.missed) {
+    box.prepend(el("p", "missed-note", "Marked as Again. Take a minute with the explanation before moving on."));
+  }
   if (state.typedAnswer) {
     box.append(el("span", "label", "You wrote"), el("p", "typed", state.typedAnswer));
   }
   box.append(el("span", "label", "Answer"), richText(el("p", "a"), card.a));
   if (card.code) box.append(codeBlock(card.code));
+  box.append(...learnMore(card, { open: state.missed }));
   return box;
 }
 
@@ -373,6 +426,13 @@ function renderActions(card) {
     actions.append(show);
     return actions;
   }
+  if (state.missed) {
+    const next = el("button", "peach", "Next card");
+    next.type = "button";
+    next.addEventListener("click", nextAfterMiss);
+    actions.append(next);
+    return actions;
+  }
   const nextBox = Math.min((progress[card.id]?.box ?? 0) + 1, INTERVAL_DAYS.length);
   const again = el("button", "ghost grow");
   again.type = "button";
@@ -384,6 +444,12 @@ function renderActions(card) {
   good.addEventListener("click", () => grade(true));
   actions.append(again, good);
   return actions;
+}
+
+function reviewHint() {
+  if (state.missed) return "Space or Enter: next card";
+  if (state.revealed) return "1: Again · 2: Got it";
+  return "⌘/Ctrl + Enter: show answer · Space works outside the box";
 }
 
 function renderReview() {
@@ -415,7 +481,7 @@ function renderReview() {
   stage.append(
     stack,
     renderActions(card),
-    el("p", "hint", state.revealed ? "1: Again · 2: Got it" : "⌘/Ctrl + Enter: show answer · Space works outside the box")
+    el("p", "hint", reviewHint())
   );
   page.append(top, progressRow, stage);
   return page;
@@ -444,6 +510,7 @@ function renderBrowse() {
     meta.append(el("span", "", card.deck), el("span", "", cardStatus(card)));
     entry.append(meta, richText(el("p", "q"), card.q), richText(el("p", "a"), card.a));
     if (card.code) entry.append(codeBlock(card.code));
+    entry.append(...learnMore(card, { open: false }));
     sheet.append(entry);
   });
 
@@ -482,8 +549,16 @@ document.addEventListener("keydown", (e) => {
     reveal();
     return;
   }
-  const typing = e.target instanceof HTMLTextAreaElement;
-  if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+  // Let Space/Enter work normally on the answer box, the "more detail" toggle and links.
+  const ownKeys = e.target instanceof Element && e.target.closest("textarea, summary, a");
+  if (ownKeys || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (state.missed) {
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      nextAfterMiss();
+    }
+    return;
+  }
   if (e.key === " ") {
     e.preventDefault();
     if (!state.revealed) reveal();

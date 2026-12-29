@@ -26,7 +26,9 @@ Each card sits in a box (Leitner system):
 | 4 | 14 days |
 | 5 | 30 days (stays here) |
 
-**Again** sends the card back to box 0 and to the end of today's queue.
+**Again** sends the card back to box 0 and to the end of today's queue. If the card has an explanation or a link, it stays on screen first with the explanation opened, so you can refresh before pressing **Next card** (or Space / Enter).
+
+After you reveal any answer, **Explain in more detail** opens a longer explanation, and **Read more** links to an article.
 
 The **Decks** tab shows each deck's progress (cards learned out of total, and how many are waiting). Tap a deck to review only that deck, or **Review all** for everything. The **Browse** tab lists every card with its answer, for quick rereading.
 
@@ -37,11 +39,13 @@ Append new cards to the **end** of the array in `cards.js`:
 ```js
 {
   id: "lc20-valid-parentheses",   // unique, never change it later
-  deck: "Problems",               // Big O, Stacks, Problems, JS / Node or Interview
+  deck: "Problems",               // an existing deck name, or a new one
   added: "2026-12-30",            // YYYY-MM-DD
   q: "The question",
   a: "The answer.\nNewlines are fine.",
-  code: "optional code, shown in a monospace block on the back"
+  code: "optional code, shown in a monospace block on the back",
+  more: "optional longer explanation, behind 'Explain in more detail'",
+  link: { url: "https://…", label: "optional article for a refresher" }
 },
 ```
 
