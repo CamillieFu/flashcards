@@ -2,79 +2,144 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4a2386">
 <title>Flashcards</title>
 <style>
   :root {
-    color-scheme: light dark;
-    --bg: #f7f7f8; --fg: #1d1d1f; --muted: #6b6b72; --card: #ffffff; --line: #dcdce1;
-    --accent: #2563eb; --again: #b42318; --good: #15803d; --code-bg: #f0f0f3;
+    color-scheme: light;
+    --purple: #4a2386; --purple-soft: #6a48a3; --purple-pale: #b9a6d9; --on-purple: #ffffff; --on-purple-muted: #cbbde6;
+    --sheet: #f4f2f8; --card: #ffffff; --fg: #2b2635; --muted: #7a7388; --line: #e4e0ec;
+    --peach: #eba48c; --peach-ink: #3d1d12; --teal: #3f8f8c; --track: #e4e0ec;
+    --again: #b42318; --code-bg: #f1eef6; --shadow: 0 10px 30px rgba(30, 10, 60, .18);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #141416; --fg: #ececf0; --muted: #9b9ba3; --card: #1e1e22; --line: #36363d;
-      --accent: #7aa7ff; --again: #ff8a80; --good: #5ad58a; --code-bg: #2a2a30;
+      color-scheme: dark;
+      --purple: #1e1233; --purple-soft: #34235a; --purple-pale: #4a3878; --on-purple: #f1ecfa; --on-purple-muted: #a99cc4;
+      --sheet: #150d24; --card: #2a2042; --fg: #eee9f7; --muted: #a59cba; --line: #3d3259;
+      --peach: #eba48c; --peach-ink: #3d1d12; --teal: #5cc2bd; --track: #3d3259;
+      --again: #ff8a80; --code-bg: #1f1733; --shadow: 0 10px 30px rgba(0, 0, 0, .45);
     }
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 680px; margin: 0 auto; padding: 16px 16px 48px; }
-  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 14px; }
-  h1 { font-size: 1.3rem; margin: 0; }
-  .counts { color: var(--muted); font-size: .95rem; }
-  .counts b { color: var(--fg); font-variant-numeric: tabular-nums; }
-  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-  select, button { font: inherit; color: inherit; }
-  select { min-height: 48px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); flex: 1 1 160px; }
-  button { min-height: 48px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); cursor: pointer; touch-action: manipulation; }
-  button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .tabs { display: flex; gap: 8px; flex: 1 1 220px; }
-  .tabs button { flex: 1; }
-  .tabs button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
-  .meta { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-  .q { font-size: 1.15rem; font-weight: 600; margin: 8px 0 0; }
-  .a { margin: 16px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
-  .q, .a { white-space: pre-wrap; overflow-wrap: anywhere; }
-  pre { background: var(--code-bg); padding: 12px 14px; border-radius: 10px; overflow-x: auto; margin: 14px 0 0; font-size: .85rem; line-height: 1.5; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--purple); color: var(--fg);
+    font: 17px/1.55 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  button, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; touch-action: manipulation; border: 0; background: none; padding: 0; }
+  :focus-visible { outline: 2px solid var(--peach); outline-offset: 2px; }
+  .icon { display: inline-flex; width: 24px; height: 24px; flex: none; }
+  .icon svg { width: 100%; height: 100%; }
+
+  #view { max-width: 640px; margin: 0 auto; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+  /* Purple top area */
+  .hero { color: var(--on-purple); padding: 28px 20px 24px; }
+  .hero h1 { margin: 0; font-size: 1.9rem; font-weight: 600; letter-spacing: -.01em; }
+  .hero .sub { margin: 2px 0 0; color: var(--on-purple-muted); }
+  .tile {
+    display: block; width: 100%; margin-top: 20px; padding: 18px 20px; text-align: left;
+    background: #fdf1ee; color: #2b2635; border-radius: 18px; box-shadow: var(--shadow);
+  }
+  @media (prefers-color-scheme: dark) { .tile { background: var(--card); color: var(--fg); } }
+  .tile-title { display: block; font-weight: 600; font-size: 1.1rem; }
+  .tile-sub { display: block; color: var(--muted); font-size: .9rem; }
+
+  /* Light sheet with rows */
+  .sheet { background: var(--sheet); border-radius: 28px 28px 0 0; padding: 20px 16px 24px; min-height: 50vh; }
+  .row {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px; width: 100%;
+    background: var(--card); border-radius: 18px; padding: 18px 20px; margin-bottom: 12px; text-align: left;
+    box-shadow: 0 2px 10px rgba(30, 10, 60, .06);
+  }
+  .row-name { font-weight: 500; }
+  .row-count { grid-row: span 2; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .row-due { font-size: .8rem; color: var(--muted); }
+  .bar { height: 6px; border-radius: 99px; background: var(--track); overflow: hidden; }
+  .bar > span { display: block; height: 100%; border-radius: 99px; background: var(--teal); transition: width .3s ease; }
+  .row .bar { width: 100%; max-width: 200px; }
+
+  /* Review */
+  .topbar { display: flex; align-items: center; gap: 12px; color: var(--on-purple); padding: 20px 16px 0; }
+  .topbar h1 { margin: 0; font-size: 1.35rem; font-weight: 500; flex: 1; }
+  .icon-button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; color: var(--on-purple); }
+  .progress { padding: 16px 20px 0; color: var(--on-purple); }
+  .progress-label { text-align: right; font-size: .85rem; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+  .progress .bar { background: rgba(255, 255, 255, .85); }
+  @media (prefers-color-scheme: dark) { .progress .bar { background: var(--track); } }
+
+  .stage { padding: 44px 20px 0; }
+  .stack { position: relative; }
+  .stack::before, .stack::after {
+    content: ""; position: absolute; left: 50%; transform: translateX(-50%); border-radius: 24px 24px 0 0; height: 40px; z-index: 0;
+  }
+  .stack.has-2::before { top: -12px; width: calc(100% - 32px); background: var(--purple-pale); }
+  .stack.has-3::after { top: -24px; width: calc(100% - 72px); background: var(--purple-soft); }
+  .flashcard {
+    position: relative; z-index: 1; background: var(--card); border-radius: 24px; box-shadow: var(--shadow);
+    padding: 24px 22px; min-height: 300px; display: flex; flex-direction: column;
+  }
+  .card-deck { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .q { font-size: 1.35rem; font-weight: 600; line-height: 1.4; text-align: center; margin: auto 0; padding: 24px 0; }
+  .revealed .q { font-size: 1.1rem; text-align: left; margin: 10px 0 0; padding: 0; }
+  .q, .a, .typed { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .a { margin: 0; animation: rise .25s ease; }
+  .label { display: block; margin: 18px 0 6px; font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .typed { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--code-bg); }
+  pre { background: var(--code-bg); padding: 12px 14px; border-radius: 12px; overflow-x: auto; margin: 14px 0 0; font-size: .85rem; line-height: 1.5; animation: rise .25s ease; }
   code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; }
-  .q code, .a code { background: var(--code-bg); padding: 1px 5px; border-radius: 5px; }
-  .answer-input { display: block; width: 100%; min-height: 96px; margin-top: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: inherit; font: inherit; resize: vertical; }
-  .answer-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .label { display: block; margin: 16px 0 4px; font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-  .typed { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 12px; border-radius: 10px; background: var(--code-bg); }
-  .label + .a { margin-top: 0; padding-top: 0; border-top: 0; }
-  .reveal { width: 100%; margin-top: 12px; }
-  .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
-  .grade button { min-height: 56px; font-weight: 600; }
-  .grade small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
-  .again { color: var(--again); border-color: var(--again); }
-  .good { color: var(--good); border-color: var(--good); }
-  .hint { color: var(--muted); font-size: .85rem; text-align: center; margin: 12px 0 0; }
+  .q code, .a code, .row code { background: var(--code-bg); padding: 1px 5px; border-radius: 5px; }
+  .answer-input {
+    display: block; width: 100%; min-height: 88px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px;
+    background: var(--sheet); resize: vertical;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .a, pre { animation: none; } .bar > span { transition: none; } }
+
+  .actions { display: flex; justify-content: center; gap: 12px; margin-top: 28px; }
+  .peach, .ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 0 22px; border-radius: 16px; font-weight: 600; }
+  .peach { background: var(--peach); color: var(--peach-ink); box-shadow: 0 6px 18px rgba(235, 164, 140, .35); }
+  .ghost { color: var(--on-purple); border: 2px solid rgba(255, 255, 255, .55); }
+  .actions .grow { flex: 1; max-width: 220px; flex-direction: column; gap: 0; line-height: 1.2; }
+  .actions small { font-weight: 400; font-size: .75rem; opacity: .8; }
+  .hint { color: var(--on-purple-muted); font-size: .85rem; text-align: center; margin: 14px 0 0; }
   @media (hover: none) { .hint { display: none; } }
-  .done { text-align: center; padding: 36px 20px; }
-  .done h2 { margin: 0 0 8px; font-size: 1.2rem; }
-  .done p { margin: 0; color: var(--muted); }
-  .list .card { margin-bottom: 12px; }
-  .list-summary { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+  .done { text-align: center; justify-content: center; align-items: center; gap: 8px; }
+  .done h2 { margin: 0; font-size: 1.3rem; }
+  .done p { margin: 0 0 12px; color: var(--muted); }
+
+  /* Browse */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .chip { min-height: 40px; padding: 0 16px; border-radius: 99px; color: var(--on-purple); border: 1.5px solid rgba(255, 255, 255, .45); }
+  .chip[aria-pressed="true"] { background: var(--peach); border-color: var(--peach); color: var(--peach-ink); font-weight: 600; }
+  .entry { display: block; cursor: default; }
+  .entry .q { font-size: 1.05rem; text-align: left; margin: 6px 0 10px; padding: 0; }
+  .entry-meta { display: flex; justify-content: space-between; gap: 8px; font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+
+  /* Bottom tab bar */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; justify-content: center;
+    background: var(--card); border-radius: 24px 24px 0 0; box-shadow: 0 -4px 20px rgba(30, 10, 60, .12);
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  }
+  .tabbar-inner { display: flex; width: 100%; max-width: 640px; }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 60px; justify-content: center; color: var(--muted); font-size: .85rem; border-radius: 14px; }
+  .tab[aria-current="page"] { color: var(--purple); font-weight: 600; }
+  @media (prefers-color-scheme: dark) { .tab[aria-current="page"] { color: var(--peach); } }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Flashcards</h1>
-    <div class="counts" id="counts"></div>
-  </header>
-  <div class="controls">
-    <select id="deck" aria-label="Deck"></select>
-    <div class="tabs" role="group" aria-label="View">
-      <button type="button" id="tab-review" aria-pressed="true">Review</button>
-      <button type="button" id="tab-browse" aria-pressed="false">Browse all</button>
-    </div>
+<main id="view" aria-live="polite"></main>
+<nav class="tabbar" aria-label="Main">
+  <div class="tabbar-inner">
+    <button type="button" class="tab" data-view="decks"></button>
+    <button type="button" class="tab" data-view="review"></button>
+    <button type="button" class="tab" data-view="browse"></button>
   </div>
-  <section id="view" aria-live="polite"></section>
-</main>
+</nav>
 
 <script src="cards.js"></script>
 <script>
@@ -84,16 +149,23 @@ const STORAGE_KEY = "flashcards-progress-v1";
 // After "Got it", a card in box N is next due in INTERVAL_DAYS[N - 1] days.
 const INTERVAL_DAYS = [1, 3, 7, 14, 30];
 const DECK_ORDER = ["Big O", "Stacks", "Problems", "JS / Node", "Interview"];
+const ALL = "All";
+
+const ICONS = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  decks: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><circle cx="17" cy="17" r="4"/></svg>',
+  review: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="6" width="12" height="15" rx="2.5" transform="rotate(-12 10 13.5)"/><path d="M17.5 3.5l2.2 1.1-2.6 8.2-1.6-.5z"/></svg>',
+  browse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
+};
+const TAB_LABELS = { decks: "Decks", review: "Review", browse: "Browse" };
 
 const cards = Array.isArray(window.CARDS) ? window.CARDS : [];
 const progress = loadProgress();
-const state = { deck: "All", view: "review", queue: [], revealed: false, typedAnswer: "" };
+const state = { view: "decks", deck: ALL, queue: [], sessionSize: 0, revealed: false, typedAnswer: "" };
 
-const $counts = document.getElementById("counts");
-const $deck = document.getElementById("deck");
 const $view = document.getElementById("view");
-const $tabReview = document.getElementById("tab-review");
-const $tabBrowse = document.getElementById("tab-browse");
+const $tabs = [...document.querySelectorAll(".tab")];
 
 function loadProgress() {
   try {
@@ -119,13 +191,23 @@ function localDate(offsetDays = 0) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-const inDeck = (card) => state.deck === "All" || card.deck === state.deck;
 const isNew = (card) => !progress[card.id];
 const isDue = (card) => !isNew(card) && progress[card.id].due <= localDate();
+const needsReview = (card) => isNew(card) || isDue(card);
+const isLearned = (card) => (progress[card.id]?.box ?? 0) > 0;
+const cardsIn = (deck) => (deck === ALL ? cards : cards.filter((c) => c.deck === deck));
+const deckTitle = (deck) => (deck === ALL ? "All cards" : deck);
+
+function deckNames() {
+  const present = new Set(cards.map((c) => c.deck));
+  const extra = [...present].filter((d) => !DECK_ORDER.includes(d));
+  return [...DECK_ORDER.filter((d) => present.has(d)), ...extra];
+}
 
 function buildQueue() {
-  const visible = cards.filter(inDeck);
+  const visible = cardsIn(state.deck);
   state.queue = [...visible.filter(isDue), ...visible.filter(isNew)];
+  state.sessionSize = state.queue.length;
   state.revealed = false;
   state.typedAnswer = "";
 }
@@ -159,6 +241,13 @@ function el(tag, className, text) {
   return node;
 }
 
+function icon(name) {
+  const node = el("span", "icon");
+  node.setAttribute("aria-hidden", "true");
+  node.innerHTML = ICONS[name]; // static markup from ICONS, never card data
+  return node;
+}
+
 // Text in `backticks` becomes inline code. Built with text nodes, never innerHTML.
 function richText(node, text) {
   String(text).split("`").forEach((part, i) => {
@@ -173,9 +262,19 @@ function codeBlock(code) {
   return pre;
 }
 
-function daysLabel(days) {
-  return days === 1 ? "1 day" : `${days} days`;
+function progressBar(done, total) {
+  const bar = el("div", "bar");
+  bar.setAttribute("role", "progressbar");
+  bar.setAttribute("aria-valuemin", "0");
+  bar.setAttribute("aria-valuemax", String(total));
+  bar.setAttribute("aria-valuenow", String(done));
+  const fill = el("span");
+  fill.style.width = total ? `${Math.round((done / total) * 100)}%` : "0%";
+  bar.append(fill);
+  return bar;
 }
+
+const daysLabel = (days) => (days === 1 ? "1 day" : `${days} days`);
 
 function cardStatus(card) {
   const p = progress[card.id];
@@ -183,116 +282,184 @@ function cardStatus(card) {
   return p.due <= localDate() ? `box ${p.box} · due now` : `box ${p.box} · due ${p.due}`;
 }
 
-function renderCounts() {
-  const visible = cards.filter(inDeck);
-  const due = visible.filter(isDue).length;
-  const fresh = visible.filter(isNew).length;
-  $counts.innerHTML = "";
-  $counts.append(
-    el("b", "", String(due)), " due · ",
-    el("b", "", String(fresh)), " new · ",
-    el("b", "", String(visible.length)), " total"
-  );
+function openReview(deck) {
+  state.deck = deck;
+  state.view = "review";
+  buildQueue();
+  render();
+  window.scrollTo(0, 0);
+}
+
+function renderDecks() {
+  const hero = el("section", "hero");
+  hero.append(el("h1", "", "Decks"), el("p", "sub", "Pick a set to practise"));
+
+  const due = cards.filter(isDue).length;
+  const fresh = cards.filter(isNew).length;
+  const tile = el("button", "tile");
+  tile.type = "button";
+  tile.append(el("span", "tile-title", "Review all"), el("span", "tile-sub", `${due} due · ${fresh} new · ${cards.length} cards`));
+  tile.addEventListener("click", () => openReview(ALL));
+  hero.append(tile);
+
+  const sheet = el("section", "sheet");
+  deckNames().forEach((deck) => {
+    const list = cardsIn(deck);
+    const learned = list.filter(isLearned).length;
+    const toReview = list.filter(needsReview).length;
+    const row = el("button", "row");
+    row.type = "button";
+    row.setAttribute("aria-label", `${deck}: ${learned} of ${list.length} learned, ${toReview} to review`);
+    row.append(
+      el("span", "row-name", deck),
+      el("span", "row-count", `${learned}/${list.length}`),
+      progressBar(learned, list.length),
+      el("span", "row-due", toReview ? `${toReview} to review` : "All caught up")
+    );
+    row.addEventListener("click", () => openReview(deck));
+    sheet.append(row);
+  });
+
+  const page = el("div");
+  page.append(hero, sheet);
+  return page;
 }
 
 function renderDone() {
-  const visible = cards.filter(inDeck);
-  const box = el("div", "card done");
-  if (visible.length === 0) {
-    box.append(el("h2", "", "No cards here"), el("p", "", "This deck is empty."));
-    return box;
-  }
-  const upcoming = visible.map((c) => progress[c.id]?.due).filter(Boolean).sort();
-  const next = upcoming[0];
-  const tomorrow = localDate(1);
-  const when = !next ? "" : next === tomorrow ? `tomorrow (${next})` : next;
+  const box = el("div", "flashcard done");
+  const visible = cardsIn(state.deck);
+  const next = visible.map((c) => progress[c.id]?.due).filter(Boolean).sort()[0];
+  const when = !next ? "" : next === localDate(1) ? `tomorrow (${next})` : next;
   box.append(
-    el("h2", "", "All done for today 🎉"),
-    el("p", "", when ? `Next card is due ${when}.` : "Nothing scheduled yet.")
+    el("h2", "", visible.length ? "All done for today 🎉" : "No cards here"),
+    el("p", "", !visible.length ? "This deck is empty." : when ? `Next card is due ${when}.` : "Nothing scheduled yet.")
   );
+  const back = el("button", "peach", "Back to decks");
+  back.type = "button";
+  back.addEventListener("click", () => setView("decks"));
+  box.append(back);
   return box;
 }
 
-function renderReview() {
-  const card = state.queue[0];
-  if (!card) return renderDone();
-
-  const box = el("div", "card");
-  const meta = el("div", "meta");
-  meta.append(el("span", "", card.deck), el("span", "", `${state.queue.length} left`));
-  box.append(meta, richText(el("p", "q"), card.q));
+function renderCard(card) {
+  const box = el("div", state.revealed ? "flashcard revealed" : "flashcard");
+  box.append(el("span", "card-deck", card.deck), richText(el("p", "q"), card.q));
 
   if (!state.revealed) {
     const input = el("textarea", "answer-input");
     input.placeholder = "Your answer (optional)";
     input.setAttribute("aria-label", "Your answer");
-    const showButton = el("button", "reveal", "Show answer");
-    showButton.addEventListener("click", reveal);
-    box.append(input, showButton);
-    const wrap = el("div");
-    wrap.append(box, el("p", "hint", "⌘/Ctrl + Enter: show answer · Space (outside the box) works too"));
+    box.append(input);
     // Focus only with a mouse: on phones it would pop up the keyboard straight away.
     if (window.matchMedia?.("(hover: hover)").matches) setTimeout(() => input.focus(), 0);
-    return wrap;
+    return box;
   }
 
   if (state.typedAnswer) {
     box.append(el("span", "label", "You wrote"), el("p", "typed", state.typedAnswer));
-    box.append(el("span", "label", "Answer"));
   }
-  box.append(richText(el("div", "a"), card.a));
+  box.append(el("span", "label", "Answer"), richText(el("p", "a"), card.a));
   if (card.code) box.append(codeBlock(card.code));
+  return box;
+}
 
+function renderActions(card) {
+  const actions = el("div", "actions");
+  if (!state.revealed) {
+    const show = el("button", "peach");
+    show.type = "button";
+    show.append(icon("eye"), "Show answer");
+    show.addEventListener("click", reveal);
+    actions.append(show);
+    return actions;
+  }
   const nextBox = Math.min((progress[card.id]?.box ?? 0) + 1, INTERVAL_DAYS.length);
-  const again = el("button", "again", "Again");
-  again.append(el("small", "", "see it again today"));
+  const again = el("button", "ghost grow");
+  again.type = "button";
+  again.append("Again", el("small", "", "see it again today"));
   again.addEventListener("click", () => grade(false));
-  const good = el("button", "good", "Got it");
-  good.append(el("small", "", `next in ${daysLabel(INTERVAL_DAYS[nextBox - 1])}`));
+  const good = el("button", "peach grow");
+  good.type = "button";
+  good.append("Got it", el("small", "", `next in ${daysLabel(INTERVAL_DAYS[nextBox - 1])}`));
   good.addEventListener("click", () => grade(true));
-  const buttons = el("div", "grade");
-  buttons.append(again, good);
-  box.append(buttons);
+  actions.append(again, good);
+  return actions;
+}
 
-  const wrap = el("div");
-  wrap.append(box, el("p", "hint", "1: Again · 2: Got it"));
-  return wrap;
+function renderReview() {
+  const page = el("div");
+  const top = el("header", "topbar");
+  const back = el("button", "icon-button");
+  back.type = "button";
+  back.setAttribute("aria-label", "Back to decks");
+  back.append(icon("back"));
+  back.addEventListener("click", () => setView("decks"));
+  top.append(back, el("h1", "", deckTitle(state.deck)));
+
+  const done = state.sessionSize - state.queue.length;
+  const progressRow = el("div", "progress");
+  progressRow.append(el("div", "progress-label", `${done}/${state.sessionSize}`), progressBar(done, state.sessionSize));
+
+  const stage = el("div", "stage");
+  const card = state.queue[0];
+  if (!card) {
+    stage.append(renderDone());
+    page.append(top, progressRow, stage);
+    return page;
+  }
+
+  const stack = el("div", "stack");
+  if (state.queue.length >= 2) stack.classList.add("has-2");
+  if (state.queue.length >= 3) stack.classList.add("has-3");
+  stack.append(renderCard(card));
+  stage.append(
+    stack,
+    renderActions(card),
+    el("p", "hint", state.revealed ? "1: Again · 2: Got it" : "⌘/Ctrl + Enter: show answer · Space works outside the box")
+  );
+  page.append(top, progressRow, stage);
+  return page;
 }
 
 function renderBrowse() {
-  const visible = cards.filter(inDeck);
-  const list = el("div", "list");
-  list.append(el("p", "list-summary", `${visible.length} cards`));
-  visible.forEach((card) => {
-    const box = el("div", "card");
-    const meta = el("div", "meta");
-    meta.append(el("span", "", card.deck), el("span", "", cardStatus(card)));
-    box.append(meta, richText(el("p", "q"), card.q), richText(el("div", "a"), card.a));
-    if (card.code) box.append(codeBlock(card.code));
-    list.append(box);
+  const hero = el("section", "hero");
+  hero.append(el("h1", "", "Browse"), el("p", "sub", "Every card with its answer"));
+  const chips = el("div", "chips");
+  [ALL, ...deckNames()].forEach((deck) => {
+    const chip = el("button", "chip", deck);
+    chip.type = "button";
+    chip.setAttribute("aria-pressed", String(state.deck === deck));
+    chip.addEventListener("click", () => {
+      state.deck = deck;
+      render();
+    });
+    chips.append(chip);
   });
-  return list;
+  hero.append(chips);
+
+  const sheet = el("section", "sheet");
+  cardsIn(state.deck).forEach((card) => {
+    const entry = el("article", "row entry");
+    const meta = el("div", "entry-meta");
+    meta.append(el("span", "", card.deck), el("span", "", cardStatus(card)));
+    entry.append(meta, richText(el("p", "q"), card.q), richText(el("p", "a"), card.a));
+    if (card.code) entry.append(codeBlock(card.code));
+    sheet.append(entry);
+  });
+
+  const page = el("div");
+  page.append(hero, sheet);
+  return page;
 }
+
+const VIEWS = { decks: renderDecks, review: renderReview, browse: renderBrowse };
 
 function render() {
-  renderCounts();
-  $tabReview.setAttribute("aria-pressed", String(state.view === "review"));
-  $tabBrowse.setAttribute("aria-pressed", String(state.view === "browse"));
-  $view.replaceChildren(state.view === "review" ? renderReview() : renderBrowse());
-}
-
-function setupDeckFilter() {
-  const extra = [...new Set(cards.map((c) => c.deck))].filter((d) => !DECK_ORDER.includes(d));
-  ["All", ...DECK_ORDER, ...extra].forEach((deck) => {
-    const option = el("option", "", deck);
-    option.value = deck;
-    $deck.append(option);
+  $tabs.forEach((tab) => {
+    if (tab.dataset.view === state.view) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
   });
-  $deck.addEventListener("change", () => {
-    state.deck = $deck.value;
-    buildQueue();
-    render();
-  });
+  $view.replaceChildren(VIEWS[state.view]());
 }
 
 function setView(view) {
@@ -303,8 +470,10 @@ function setView(view) {
   window.scrollTo(0, 0);
 }
 
-$tabReview.addEventListener("click", () => setView("review"));
-$tabBrowse.addEventListener("click", () => setView("browse"));
+$tabs.forEach((tab) => {
+  tab.append(icon(tab.dataset.view), el("span", "", TAB_LABELS[tab.dataset.view]));
+  tab.addEventListener("click", () => setView(tab.dataset.view));
+});
 
 document.addEventListener("keydown", (e) => {
   if (state.view !== "review" || !state.queue.length) return;
@@ -314,7 +483,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   const typing = e.target instanceof HTMLTextAreaElement;
-  if (typing || e.metaKey || e.ctrlKey || e.altKey || e.target === $deck) return;
+  if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === " ") {
     e.preventDefault();
     if (!state.revealed) reveal();
@@ -326,10 +495,10 @@ document.addEventListener("keydown", (e) => {
 });
 
 if (cards.length === 0) {
-  $view.append(el("div", "card done", "No cards found. Check that cards.js is next to index.html."));
+  const box = el("section", "hero");
+  box.append(el("h1", "", "No cards found"), el("p", "sub", "Check that cards.js is next to index.html."));
+  $view.append(box);
 } else {
-  setupDeckFilter();
-  buildQueue();
   render();
 }
 </script>

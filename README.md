@@ -28,7 +28,7 @@ Each card sits in a box (Leitner system):
 
 **Again** sends the card back to box 0 and to the end of today's queue.
 
-Use the deck menu to review a single deck. **Browse all** lists every card with its answer, for quick rereading.
+The **Decks** tab shows each deck's progress (cards learned out of total, and how many are waiting). Tap a deck to review only that deck, or **Review all** for everything. The **Browse** tab lists every card with its answer, for quick rereading.
 
 ## Add cards
 
