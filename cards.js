@@ -577,5 +577,99 @@ window.CARDS = [
     q: "What do you do when you don't know the answer?",
     a: "Say so honestly, then reason out loud from what you do know (\"I haven't used X, but I'd expect it to…\"), or explain how you'd find out.\nNever bluff: interviewers can tell, and it costs more than \"I don't know\".",
     more: "A useful pattern: \"I'm not sure. Here's how I'd think about it…\", then reason out loud, then \"I'd confirm by checking the docs or writing a quick test.\"\nIn live coding, say which part you're unsure of (\"I don't remember if splice changes the array, I'll check\") instead of guessing quietly.\nInterviewers are checking how you handle the edge of your knowledge."
+  },
+  {
+    id: "js-types-vs-structures",
+    deck: "JS / Node",
+    added: "2026-12-29",
+    q: "What's the difference between JS data types and data structures?",
+    a: "Types: string, number, boolean, undefined, null, bigint, symbol (+ object).\nStructures: array, object, Map, Set (CS: stack, queue, linked list, tree, graph, heap)."
+  },
+  {
+    id: "react-usememo-vs-usecallback",
+    deck: "JS / Node",
+    added: "2026-12-29",
+    q: "useMemo vs useCallback?",
+    a: "useMemo caches a VALUE (computed result).\nuseCallback caches a FUNCTION (same reference between renders, so memoized children don't re-render)."
+  },
+  {
+    id: "oop-instance-vs-inheritance",
+    deck: "OOP",
+    added: "2026-12-29",
+    q: "Instance vs inheritance?",
+    a: "Instance = object made from a class (new X()).\nInheritance = new class based on another (class B extends A), can add/override."
+  },
+  {
+    id: "oop-four-pillars",
+    deck: "OOP",
+    added: "2026-12-29",
+    q: "OOP four pillars?",
+    a: "Encapsulation (hide internals), Abstraction (simple interface), Inheritance (reuse parent class), Polymorphism (different classes, same interface)."
+  },
+  {
+    id: "js-event-loop-one-breath",
+    deck: "JS / Node",
+    added: "2026-12-29",
+    q: "Event loop in one breath?",
+    a: "Single thread runs JS; slow I/O is handed to the system; when done, its callback goes in a queue; the event loop runs queued callbacks when the thread is free."
+  },
+  {
+    id: "js-microtask-order",
+    deck: "JS / Node",
+    added: "2026-12-29",
+    q: "Order: console.log, setTimeout 0, Promise.then?",
+    a: "Sync code → microtasks (promises) → macrotasks (setTimeout). A, D, C, B",
+    code: "console.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 0);\nPromise.resolve().then(() => console.log(\"C\"));\nconsole.log(\"D\");"
+  },
+  {
+    id: "prob-third-highest-podium",
+    deck: "Problems",
+    added: "2026-12-29",
+    q: "3rd-highest price in O(n)?",
+    a: "Podium: gold/silver/bronze above the loop; new record pushes the others down (bronze = silver, silver = gold, gold = p).",
+    code: "let gold = -Infinity, silver = -Infinity, bronze = -Infinity;\nfor (const p of prices) {\n  if (p > gold) { bronze = silver; silver = gold; gold = p; }\n  else if (p > silver) { bronze = silver; silver = p; }\n  else if (p > bronze) { bronze = p; }\n}"
+  },
+  {
+    id: "sw-template",
+    deck: "Problems",
+    added: "2026-12-29",
+    q: "Sliding window template?",
+    a: "add arr[right] → while invalid: remove arr[left], left++ → best = max(best, right - left + 1)",
+    code: "let left = 0, sum = 0, best = 0;\nfor (let right = 0; right < arr.length; right++) {\n  sum += arr[right];\n  while (sum > budget) { sum -= arr[left]; left++; }\n  best = Math.max(best, right - left + 1);\n}"
+  },
+  {
+    id: "sw-right-minus-left-plus-one",
+    deck: "Problems",
+    added: "2026-12-29",
+    q: "Why right - left + 1?",
+    a: "Both ends are inside the window (inclusive). Subtracting counts gaps; +1 adds the first item."
+  },
+  {
+    id: "loop-running-vars-above",
+    deck: "Problems",
+    added: "2026-12-29",
+    q: "Where do running variables go?",
+    a: "ABOVE the loop. Inside the loop they reset every pass."
+  },
+  {
+    id: "sw-while-vs-if",
+    deck: "Problems",
+    added: "2026-12-29",
+    q: "while vs if when shrinking?",
+    a: "while: it may need to shrink several times in one pass; it's skipped entirely if already valid."
+  },
+  {
+    id: "test-forgot-reduce",
+    deck: "Interview",
+    added: "2026-12-29",
+    q: "Forgot reduce/map in a test?",
+    a: "Write a plain for loop: let total = 0; for (const x of items) total += x.price;"
+  },
+  {
+    id: "beh-clarify-vague",
+    deck: "Interview",
+    added: "2026-12-29",
+    q: "Vague question in interview?",
+    a: "Clarify first: \"Do you mean primitive types like string, or data structures like arrays and maps?\""
   }
 ];
