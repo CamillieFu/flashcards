@@ -11,8 +11,9 @@ Progress is saved in your browser's `localStorage`, so each browser and device k
 
 ## How reviewing works
 
-1. A question is shown. Click the card, or press **Space**, to see the answer.
-2. Press **Again** (key **1**) or **Got it** (key **2**).
+1. A question is shown. Type your answer in the box (optional), then press **Show answer** or **⌘/Ctrl + Enter**. **Space** also shows it when you're not typing.
+2. What you wrote is shown above the real answer, so you can compare them.
+3. Press **Again** (key **1**) or **Got it** (key **2**).
 
 Each card sits in a box (Leitner system):
 

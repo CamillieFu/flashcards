@@ -33,7 +33,6 @@
   .tabs button { flex: 1; }
   .tabs button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
-  .card.clickable { cursor: pointer; }
   .meta { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
   .q { font-size: 1.15rem; font-weight: 600; margin: 8px 0 0; }
   .a { margin: 16px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -41,7 +40,12 @@
   pre { background: var(--code-bg); padding: 12px 14px; border-radius: 10px; overflow-x: auto; margin: 14px 0 0; font-size: .85rem; line-height: 1.5; }
   code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; }
   .q code, .a code { background: var(--code-bg); padding: 1px 5px; border-radius: 5px; }
-  .reveal { width: 100%; margin-top: 18px; }
+  .answer-input { display: block; width: 100%; min-height: 96px; margin-top: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: inherit; font: inherit; resize: vertical; }
+  .answer-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .label { display: block; margin: 16px 0 4px; font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .typed { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 12px; border-radius: 10px; background: var(--code-bg); }
+  .label + .a { margin-top: 0; padding-top: 0; border-top: 0; }
+  .reveal { width: 100%; margin-top: 12px; }
   .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
   .grade button { min-height: 56px; font-weight: 600; }
   .grade small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
@@ -83,7 +87,7 @@ const DECK_ORDER = ["Big O", "Stacks", "Problems", "JS / Node", "Interview"];
 
 const cards = Array.isArray(window.CARDS) ? window.CARDS : [];
 const progress = loadProgress();
-const state = { deck: "All", view: "review", queue: [], revealed: false };
+const state = { deck: "All", view: "review", queue: [], revealed: false, typedAnswer: "" };
 
 const $counts = document.getElementById("counts");
 const $deck = document.getElementById("deck");
@@ -123,6 +127,7 @@ function buildQueue() {
   const visible = cards.filter(inDeck);
   state.queue = [...visible.filter(isDue), ...visible.filter(isNew)];
   state.revealed = false;
+  state.typedAnswer = "";
 }
 
 function grade(gotIt) {
@@ -136,10 +141,13 @@ function grade(gotIt) {
   }
   saveProgress();
   state.revealed = false;
+  state.typedAnswer = "";
   render();
 }
 
 function reveal() {
+  const input = $view.querySelector(".answer-input");
+  state.typedAnswer = input ? input.value.trim() : "";
   state.revealed = true;
   render();
 }
@@ -215,14 +223,23 @@ function renderReview() {
   box.append(meta, richText(el("p", "q"), card.q));
 
   if (!state.revealed) {
-    box.classList.add("clickable");
-    box.addEventListener("click", reveal);
-    box.append(el("button", "reveal", "Show answer"));
+    const input = el("textarea", "answer-input");
+    input.placeholder = "Your answer (optional)";
+    input.setAttribute("aria-label", "Your answer");
+    const showButton = el("button", "reveal", "Show answer");
+    showButton.addEventListener("click", reveal);
+    box.append(input, showButton);
     const wrap = el("div");
-    wrap.append(box, el("p", "hint", "Space: show answer"));
+    wrap.append(box, el("p", "hint", "⌘/Ctrl + Enter: show answer · Space (outside the box) works too"));
+    // Focus only with a mouse: on phones it would pop up the keyboard straight away.
+    if (window.matchMedia?.("(hover: hover)").matches) setTimeout(() => input.focus(), 0);
     return wrap;
   }
 
+  if (state.typedAnswer) {
+    box.append(el("span", "label", "You wrote"), el("p", "typed", state.typedAnswer));
+    box.append(el("span", "label", "Answer"));
+  }
   box.append(richText(el("div", "a"), card.a));
   if (card.code) box.append(codeBlock(card.code));
 
@@ -291,7 +308,13 @@ $tabBrowse.addEventListener("click", () => setView("browse"));
 
 document.addEventListener("keydown", (e) => {
   if (state.view !== "review" || !state.queue.length) return;
-  if (e.metaKey || e.ctrlKey || e.altKey || e.target === $deck) return;
+  if (!state.revealed && e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+    e.preventDefault();
+    reveal();
+    return;
+  }
+  const typing = e.target instanceof HTMLTextAreaElement;
+  if (typing || e.metaKey || e.ctrlKey || e.altKey || e.target === $deck) return;
   if (e.key === " ") {
     e.preventDefault();
     if (!state.revealed) reveal();
