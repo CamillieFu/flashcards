@@ -587,7 +587,7 @@ window.CARDS = [
   },
   {
     id: "react-usememo-vs-usecallback",
-    deck: "JS / Node",
+    deck: "React",
     added: "2026-12-29",
     q: "useMemo vs useCallback?",
     a: "useMemo caches a VALUE (computed result).\nuseCallback caches a FUNCTION (same reference between renders, so memoized children don't re-render)."
@@ -671,5 +671,377 @@ window.CARDS = [
     added: "2026-12-29",
     q: "Vague question in interview?",
     a: "Clarify first: \"Do you mean primitive types like string, or data structures like arrays and maps?\""
+  },
+  {
+    id: "js-var-let-const",
+    deck: "JS / Node",
+    added: "2026-12-30",
+    q: "var vs let vs const?",
+    a: "let and const are block-scoped ({ }); var is function-scoped and hoisted as undefined.\nconst means the variable can't be reassigned, NOT that the value is frozen: a const array can still be pushed to.\nDefault to const, use let when you reassign, avoid var.",
+    code: "const arr = [1];\narr.push(2);   // fine\narr = [];      // TypeError: assignment to constant",
+    more: "Classic var bug: `for (var i = 0; i < 3; i++) setTimeout(() => console.log(i))` prints 3, 3, 3 because there's one shared i. With let, each loop pass gets its own i, so it prints 0, 1, 2.\nlet/const are also hoisted, but you can't touch them before the line that declares them (the \"temporal dead zone\"); you get a ReferenceError instead of undefined.\nTo actually freeze an object: Object.freeze(obj) (shallow).",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let", label: "MDN: let" }
+  },
+  {
+    id: "js-double-vs-triple-equals",
+    deck: "JS / Node",
+    added: "2026-12-30",
+    q: "== vs ===?",
+    a: "=== checks value AND type, with no conversion. == converts types first, so `\"5\" == 5` is true and `0 == \"\"` is true.\nAlways use ===. The one common exception: `x == null` catches both null and undefined.",
+    more: "Weird == results to know exist: `[] == false` is true, `null == 0` is false, `NaN == NaN` is false (NaN isn't equal to anything, even itself: use Number.isNaN).\nObjects and arrays are compared by reference with both: `[1] === [1]` is false because they're two different arrays in memory.",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Equality_comparisons_and_sameness", label: "MDN: Equality comparisons" }
+  },
+  {
+    id: "js-null-vs-undefined",
+    deck: "JS / Node",
+    added: "2026-12-30",
+    q: "null vs undefined?",
+    a: "undefined = never set: a missing variable value, a missing property, a function with no return.\nnull = deliberately empty, set on purpose by a programmer.\n`??` treats both as missing.",
+    more: "typeof undefined is \"undefined\"; typeof null is \"object\" (a famous old bug in JS that can't be fixed now).\n`a ?? b` uses b only when a is null or undefined. `a || b` uses b for ANY falsy value, including 0 and \"\", which is often a bug: `count || 10` turns a real 0 into 10.\nOptional chaining `user?.address?.city` returns undefined instead of crashing when something in the chain is missing.",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing", label: "MDN: Nullish coalescing (??)" }
+  },
+  {
+    id: "js-truthy-falsy",
+    deck: "JS / Node",
+    added: "2026-12-30",
+    q: "Which values are falsy in JS?",
+    a: "false, 0, -0, 0n, \"\" (empty string), null, undefined, NaN.\nEverything else is truthy, including \"0\", \"false\", [] and {}.",
+    more: "The trap: `if (arr)` is true for an empty array. Check `arr.length` instead.\nIn React, `{items.length && <List />}` renders a literal 0 on screen when the list is empty. Use `{items.length > 0 && <List />}`.\n`!!value` converts anything to a real boolean.",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Glossary/Falsy", label: "MDN: Falsy" }
+  },
+  {
+    id: "js-primitive-vs-reference",
+    deck: "JS / Node",
+    added: "2026-12-30",
+    q: "Primitive vs reference values: what happens when you copy them?",
+    a: "Primitives (string, number, boolean…) are copied by value: changing the copy doesn't touch the original.\nObjects and arrays are copied by reference: both variables point at the SAME object, so changing one changes \"both\".",
+    code: "const a = { n: 1 };\nconst b = a;\nb.n = 2;\nconsole.log(a.n); // 2",
+    more: "This is why React says \"don't mutate state\": if you change the same object, React compares old === new, sees the same reference, and skips the re-render.\nTo copy: `{ ...obj }` or `[...arr]` make a SHALLOW copy (nested objects are still shared). `structuredClone(obj)` makes a deep copy.\nFunction arguments work the same way: passing an object lets the function change the caller's object.",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone", label: "MDN: structuredClone (deep copy)" }
+  },
+  {
+    id: "js-closure",
+    deck: "JS / Node",
+    added: "2026-12-30",
+    q: "What is a closure?",
+    a: "A function that remembers the variables from where it was created, even after that outer function has finished.\nUsed for private state, factories and callbacks.",
+    code: "function makeCounter() {\n  let count = 0;\n  return () => ++count;\n}\nconst next = makeCounter();\nnext(); // 1\nnext(); // 2",
+    more: "`count` can't be reached from outside: only the returned function can see it. That's encapsulation without a class.\nEvery callback you write (event handlers, setTimeout, .map(x => x * factor)) is using a closure.\nReact connection: a \"stale closure\" is when a useEffect or setInterval callback remembers an old value of state from an earlier render. Fix by adding it to the dependency array or using the updater form `setCount(c => c + 1)`.",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures", label: "MDN: Closures" }
+  },
+  {
+    id: "js-hoisting",
+    deck: "JS / Node",
+    added: "2026-12-30",
+    q: "What is hoisting?",
+    a: "JS processes declarations before running the code. Function declarations can be called before they're written. var exists early as undefined. let/const exist but throw if used before their line.",
+    more: "`sayHi(); function sayHi() {}` works.\n`sayHi(); const sayHi = () => {}` throws, because it's a const holding a function, not a function declaration.\nIn practice: declare things before you use them and you'll never think about this.",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Glossary/Hoisting", label: "MDN: Hoisting" }
+  },
+  {
+    id: "js-this-arrow",
+    deck: "JS / Node",
+    added: "2026-12-30",
+    q: "Arrow function vs regular function: what's the real difference?",
+    a: "Arrow functions don't have their own `this`: they use the `this` from where they were written. Regular functions get `this` from HOW they're called (obj.method() → obj).\nArrows also have no `arguments` and can't be used with `new`.",
+    code: "const timer = {\n  seconds: 0,\n  start() {\n    setInterval(() => this.seconds++, 1000); // arrow: this = timer\n  },\n};",
+    more: "With a regular `function () { this.seconds++ }` inside setInterval, `this` would NOT be timer (it's called by the timer system), so the code breaks.\nRule of thumb: arrows for callbacks, regular functions (or method shorthand) for object methods that use `this`.\n`fn.bind(obj)` creates a copy of a regular function with `this` locked to obj.",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions", label: "MDN: Arrow functions" }
+  },
+  {
+    id: "js-promise-async-await",
+    deck: "JS / Node",
+    added: "2026-12-30",
+    q: "Promise vs async/await?",
+    a: "A Promise is an object for a value that arrives later: pending → fulfilled or rejected.\nasync/await is nicer syntax over promises: `await` pauses that function (not the whole program) until the promise settles. Errors go to try/catch.",
+    code: "async function load() {\n  try {\n    const res = await fetch(\"/api/user\");\n    return await res.json();\n  } catch (err) {\n    console.error(err);\n  }\n}",
+    more: "An async function ALWAYS returns a promise, even if you return a plain value.\nSequential vs parallel: `await a(); await b();` waits for a before starting b. `await Promise.all([a(), b()])` runs them at the same time.\nPromise.all rejects as soon as one fails; Promise.allSettled waits for all and tells you which failed.\nForgetting `await` is a classic bug: you get a Promise object instead of the data.",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS/Promises", label: "MDN: How to use promises" }
+  },
+  {
+    id: "js-map-filter-reduce",
+    deck: "JS / Node",
+    added: "2026-12-30",
+    q: "map vs filter vs reduce vs forEach?",
+    a: "map: new array, same length, each item transformed.\nfilter: new array with only items that pass the test.\nreduce: boil the array down to ONE value (sum, object, count).\nforEach: just runs code per item, returns undefined.",
+    code: "const prices = items.map(i => i.price);\nconst cheap = items.filter(i => i.price < 10);\nconst total = items.reduce((sum, i) => sum + i.price, 0);",
+    more: "None of them change the original array.\nAlways pass reduce's starting value (the `0`): without it, reduce on an empty array throws.\nYou can't `break` out of forEach; use a for...of loop if you need to stop early, or .find/.some.\nIf you blank on the syntax in an interview, a plain for loop is always fine.",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce", label: "MDN: Array.reduce" }
+  },
+  {
+    id: "js-mutating-array-methods",
+    deck: "JS / Node",
+    added: "2026-12-30",
+    q: "Which array methods change the original array?",
+    a: "Mutate: push, pop, shift, unshift, splice, sort, reverse, fill.\nDon't mutate: map, filter, slice, concat, and the newer toSorted, toReversed, toSpliced, with.",
+    more: "`arr.sort()` sorts in place AND returns the same array, so `const sorted = arr.sort()` also changed arr.\nDefault sort compares as strings: `[10, 9, 1].sort()` gives [1, 10, 9]. Always pass a compare: `.sort((a, b) => a - b)`.\nIn React state, use the non-mutating versions (or copy first with [...arr]).",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted", label: "MDN: Array.toSorted" }
+  },
+  {
+    id: "js-event-delegation",
+    deck: "JS / Node",
+    added: "2026-12-30",
+    q: "Event bubbling and event delegation?",
+    a: "Bubbling: a click on a child also fires on its parent, grandparent… up to the document.\nDelegation: put ONE listener on the parent and check `event.target`, instead of a listener on every child.",
+    more: "Delegation also works for children added later, since the listener is on the parent.\n`event.stopPropagation()` stops the bubbling; `event.preventDefault()` stops the browser's default action (following a link, submitting a form). They're different things.\nReact attaches its event listeners at the root and uses delegation for you.",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling", label: "MDN: Event bubbling" }
+  },
+  {
+    id: "js-debounce-throttle",
+    deck: "JS / Node",
+    added: "2026-12-30",
+    q: "Debounce vs throttle?",
+    a: "Debounce: wait until the user STOPS for X ms, then run once (search box as you type).\nThrottle: run at most once every X ms while it keeps happening (scroll, resize).",
+    code: "function debounce(fn, ms) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), ms);\n  };\n}",
+    more: "Writing debounce is a common interview question. Notice it's a closure: `timer` survives between calls.\nEach new call cancels the previous timer, so only the last one gets to run.",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Glossary/Debounce", label: "MDN: Debounce" }
+  },
+  {
+    id: "ts-why",
+    deck: "TypeScript",
+    added: "2026-12-30",
+    q: "What does TypeScript actually give you?",
+    a: "Type checking BEFORE the code runs: typos, wrong arguments and missing null checks show up in the editor, not in production.\nTypes are erased when compiled, so there's zero runtime checking.",
+    more: "Because types disappear at runtime, data from an API is NOT checked just because you wrote `as User`. Validate it (e.g. with zod) if you don't trust it.\nOther wins: autocomplete, safer refactors (rename a field and see every place that breaks), and types as documentation.",
+    link: { url: "https://www.typescriptlang.org/docs/handbook/typescript-from-scratch.html", label: "TS Handbook: TypeScript for JS programmers" }
+  },
+  {
+    id: "ts-type-vs-interface",
+    deck: "TypeScript",
+    added: "2026-12-30",
+    q: "type vs interface?",
+    a: "Both describe object shapes and mostly work the same.\ninterface: can be extended and merged (declared twice → combined). type: can also do unions (`\"a\" | \"b\"`), tuples and mapped types.\nPick one style per codebase; many teams use type for everything.",
+    more: "Extending: `interface B extends A {}` vs `type B = A & { extra: string }`.\nUnions need type: `type Status = \"loading\" | \"error\" | \"done\"`.\nGood to say in an interview: \"interface for public object shapes that might be extended, type for unions and anything else.\"",
+    link: { url: "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#differences-between-type-aliases-and-interfaces", label: "TS Handbook: type vs interface" }
+  },
+  {
+    id: "ts-any-vs-unknown",
+    deck: "TypeScript",
+    added: "2026-12-30",
+    q: "any vs unknown?",
+    a: "any turns type checking OFF: you can do anything with it, and mistakes slip through.\nunknown means \"could be anything, prove it first\": you must narrow it (typeof, instanceof, a check) before using it.\nPrefer unknown.",
+    code: "function len(x: unknown) {\n  if (typeof x === \"string\") return x.length; // ok after the check\n  return 0;\n}",
+    more: "Narrowing = TS understanding that after `if (typeof x === \"string\")`, x is a string inside that block. Works with typeof, instanceof, `in`, and checking a shared field like `kind` (a \"discriminated union\").\n`catch (err)` gives you unknown in strict mode, which is why you write `if (err instanceof Error) err.message`.",
+    link: { url: "https://www.typescriptlang.org/docs/handbook/2/narrowing.html", label: "TS Handbook: Narrowing" }
+  },
+  {
+    id: "ts-generics",
+    deck: "TypeScript",
+    added: "2026-12-30",
+    q: "What are generics?",
+    a: "Type parameters: write a function/type once and let the caller decide the type, while keeping it type-safe.\n`function first<T>(arr: T[]): T | undefined` returns a number for number[] and a string for string[].",
+    more: "You already use them: `Array<number>`, `Promise<User>`, `useState<string>()`, `Map<string, number>`.\nWithout generics you'd need `any` (losing safety) or one function per type.\nConstraints limit what T can be: `<T extends { id: string }>` means \"anything with an id\".",
+    link: { url: "https://www.typescriptlang.org/docs/handbook/2/generics.html", label: "TS Handbook: Generics" }
+  },
+  {
+    id: "react-what-is",
+    deck: "React",
+    added: "2026-12-30",
+    q: "What does React actually do?",
+    a: "You describe what the UI should look like for the current data (state/props). When the data changes, React re-runs your component and updates only the parts of the real DOM that changed.\nIt's a UI library, not a full framework (routing, data fetching come from elsewhere or Next.js).",
+    more: "Virtual DOM / reconciliation: React compares the new element tree with the previous one (\"diffing\") and applies the minimal set of DOM changes. DOM updates are the slow part, so doing fewer is the win.\nDeclarative vs imperative: you say WHAT (`{isOpen && <Menu />}`), not HOW (`menu.style.display = \"block\"`).\nJSX is just syntax that compiles to function calls creating plain objects.",
+    link: { url: "https://react.dev/learn/thinking-in-react", label: "react.dev: Thinking in React" }
+  },
+  {
+    id: "react-props-vs-state",
+    deck: "React",
+    added: "2026-12-30",
+    q: "Props vs state?",
+    a: "Props: data passed IN from the parent. Read-only for the child.\nState: data the component owns and can change (useState). Changing it re-renders the component.\nData flows down via props; changes flow up via callback props.",
+    more: "If two siblings need the same data, \"lift state up\" to their closest common parent and pass it down as props.\nDon't copy props into state (`useState(props.value)`): it only reads the prop once and gets out of sync.\nIf a value can be calculated from props/state, calculate it during render instead of storing it in more state.",
+    link: { url: "https://react.dev/learn/sharing-state-between-components", label: "react.dev: Sharing state (lifting state up)" }
+  },
+  {
+    id: "react-rerender-triggers",
+    deck: "React",
+    added: "2026-12-30",
+    q: "What makes a React component re-render?",
+    a: "1) Its own state changes. 2) Its parent re-renders (children re-render by default, even if props didn't change). 3) A context it uses changes.\nRe-rendering just means calling the function again; it doesn't always mean DOM changes.",
+    more: "React.memo(Component) skips the re-render when props are the same (shallow ===). That's why useCallback/useMemo exist: to keep props the same reference so memo works.\nDon't optimise early: re-renders are usually cheap. Reach for memo when something is measurably slow.\nSetting state to the same value (Object.is equal) is skipped.",
+    link: { url: "https://react.dev/learn/render-and-commit", label: "react.dev: Render and commit" }
+  },
+  {
+    id: "react-dont-mutate-state",
+    deck: "React",
+    added: "2026-12-30",
+    q: "Why can't you just do `state.items.push(x)`?",
+    a: "React decides whether to re-render by checking if the state is a NEW reference. Mutating keeps the same object, so React thinks nothing changed (and you've also changed the old value).\nCreate a new array/object instead.",
+    code: "setItems([...items, newItem]);               // add\nsetItems(items.filter(i => i.id !== id));    // remove\nsetUser({ ...user, name: \"Alex\" });          // update a field",
+    more: "When the new state depends on the old one, use the updater form: `setCount(c => c + 1)`. Calling `setCount(count + 1)` three times in one click only adds 1, because `count` is the same value in all three.\nState updates are batched and applied on the next render, so reading state right after setState still gives the old value.",
+    link: { url: "https://react.dev/learn/updating-arrays-in-state", label: "react.dev: Updating arrays in state" }
+  },
+  {
+    id: "react-useeffect",
+    deck: "React",
+    added: "2026-12-30",
+    q: "useEffect: what's it for, and what does the dependency array do?",
+    a: "For syncing with things OUTSIDE React (fetching, subscriptions, timers, DOM APIs). It runs after render.\nDeps: none → after every render; [] → once after mount; [a, b] → when a or b changes.\nReturn a cleanup function to undo it (clear timer, unsubscribe).",
+    code: "useEffect(() => {\n  const id = setInterval(tick, 1000);\n  return () => clearInterval(id); // cleanup\n}, []);",
+    more: "Cleanup runs before the effect runs again and when the component unmounts. Without it you get memory leaks or duplicate listeners.\nIn dev Strict Mode, React runs effects twice on mount on purpose to catch missing cleanups.\nYou often DON'T need an effect: calculating values from props, or reacting to a click (do that in the event handler).\nMissing a dependency = stale values. Don't silence the lint rule; fix the deps.",
+    link: { url: "https://react.dev/learn/you-might-not-need-an-effect", label: "react.dev: You might not need an effect" }
+  },
+  {
+    id: "react-keys",
+    deck: "React",
+    added: "2026-12-30",
+    q: "Why do list items need a `key`, and why not the index?",
+    a: "The key tells React which item is which between renders, so it can keep the right state/DOM with the right item.\nIndex breaks when items are reordered, inserted or removed: state (like an input's text) sticks to the position, not the item. Use a stable id.",
+    more: "Index is OK only if the list never changes order and items are never inserted/removed.\nKeys must be unique among siblings, not globally.\nTrick: changing a component's key forces React to throw it away and create a fresh one (a quick way to reset its state).",
+    link: { url: "https://react.dev/learn/rendering-lists#keeping-list-items-in-order-with-key", label: "react.dev: Keys in lists" }
+  },
+  {
+    id: "react-useref",
+    deck: "React",
+    added: "2026-12-30",
+    q: "useRef vs useState?",
+    a: "Both keep a value between renders. Changing state re-renders; changing ref.current does NOT.\nUse a ref for DOM elements (focus an input) and for values you need to keep but not show (a timer id, previous value).",
+    code: "const inputRef = useRef(null);\n// <input ref={inputRef} />\ninputRef.current.focus();",
+    more: "Don't read or write ref.current during render for anything shown on screen: the UI won't update when it changes.\nRule: if the screen should change when it changes → state. Otherwise → ref.",
+    link: { url: "https://react.dev/reference/react/useRef", label: "react.dev: useRef" }
+  },
+  {
+    id: "react-controlled-input",
+    deck: "React",
+    added: "2026-12-30",
+    q: "Controlled vs uncontrolled input?",
+    a: "Controlled: React state holds the value (`value={name} onChange={e => setName(e.target.value)}`). React is the single source of truth.\nUncontrolled: the DOM keeps the value; you read it when needed with a ref or FormData.",
+    more: "Controlled lets you validate or format as the user types and reset the form easily.\nUncontrolled is simpler and fine for basic forms that you read once on submit.\nWarning \"changing an uncontrolled input to be controlled\" = value started as undefined. Initialise with \"\" instead.",
+    link: { url: "https://react.dev/reference/react-dom/components/input#controlling-an-input-with-a-state-variable", label: "react.dev: Controlling an input" }
+  },
+  {
+    id: "react-context",
+    deck: "React",
+    added: "2026-12-30",
+    q: "What is Context, and when should you use it?",
+    a: "A way to pass data deep down the tree without threading props through every level (\"prop drilling\").\nGood for app-wide things that rarely change: theme, logged-in user, language.",
+    more: "Every component using a context re-renders when its value changes, so it's not great for fast-changing data.\nIt's not a state manager by itself: it just passes a value. Pair it with useState/useReducer, or use a library (Zustand, Redux) for big shared state.\nServer data (fetching/caching) is usually better handled by React Query / SWR.",
+    link: { url: "https://react.dev/learn/passing-data-deeply-with-context", label: "react.dev: Passing data with context" }
+  },
+  {
+    id: "react-custom-hook",
+    deck: "React",
+    added: "2026-12-30",
+    q: "What's a custom hook, and what are the rules of hooks?",
+    a: "A function starting with `use` that calls other hooks, to reuse stateful logic between components (useFetch, useDebounce).\nRules: only call hooks at the top level (not in if/loops/after an early return), and only from components or other hooks.",
+    more: "Why the rule: React tracks hooks by their CALL ORDER. A hook inside an if changes the order between renders and the state gets mixed up.\nEach component calling a custom hook gets its own separate state; hooks share logic, not data.",
+    link: { url: "https://react.dev/learn/reusing-logic-with-custom-hooks", label: "react.dev: Custom hooks" }
+  },
+  {
+    id: "react-csr-ssr",
+    deck: "React",
+    added: "2026-12-30",
+    q: "Client-side rendering vs server-side rendering?",
+    a: "CSR: the server sends an almost empty HTML + JS; the browser builds the page. Slower first paint, worse SEO.\nSSR: the server sends ready-made HTML, then JS \"hydrates\" it to make it interactive. Faster first view, better SEO.\nNext.js does SSR (and static generation).",
+    more: "SSG (static generation): HTML built once at build time, served from a CDN. Fastest, for pages that don't change per user.\nHydration error = server HTML and first client render don't match (often Date.now(), Math.random(), or reading window during render).\nReact Server Components (Next.js app router) run only on the server and send no JS for that component.",
+    link: { url: "https://nextjs.org/docs/app/getting-started/server-and-client-components", label: "Next.js: Server and client components" }
+  },
+  {
+    id: "web-type-a-url",
+    deck: "Web basics",
+    added: "2026-12-30",
+    q: "What happens when you type a URL and press Enter?",
+    a: "1) DNS turns the domain into an IP address. 2) Open a TCP connection + TLS handshake (HTTPS). 3) Send an HTTP request. 4) Server responds with HTML. 5) Browser parses HTML, fetches CSS/JS/images, builds the DOM, lays out and paints the page.",
+    more: "Caches at every step: browser cache, DNS cache, CDN.\nJS in a <script> tag blocks parsing unless it's `defer` or `async`.\nYou don't need every detail: explain the big steps clearly, then go deeper wherever the interviewer asks.",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work", label: "MDN: How browsers work" }
+  },
+  {
+    id: "web-http-methods-status",
+    deck: "Web basics",
+    added: "2026-12-30",
+    q: "Main HTTP methods and status code groups?",
+    a: "GET read, POST create, PUT replace, PATCH update part, DELETE remove.\n2xx success (200 OK, 201 Created, 204 No Content), 3xx redirect, 4xx client's fault (400 bad request, 401 not logged in, 403 not allowed, 404 not found), 5xx server's fault (500).",
+    more: "GET, PUT and DELETE should be idempotent: doing them twice has the same effect as once. POST usually isn't (two POSTs = two orders).\n401 vs 403: 401 = \"who are you?\" (log in), 403 = \"I know who you are, and no\".\nGET shouldn't change data and has no body; parameters go in the URL.",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status", label: "MDN: HTTP status codes" }
+  },
+  {
+    id: "web-rest-api",
+    deck: "Web basics",
+    added: "2026-12-30",
+    q: "What makes an API \"RESTful\"?",
+    a: "URLs name resources (nouns), HTTP methods say the action, it's stateless (each request carries everything it needs, e.g. the auth token).\n`GET /users/42`, `POST /users`, `DELETE /users/42`, not `POST /deleteUser`.",
+    more: "Stateless means the server doesn't remember you between requests, so any server instance can handle any request (easy to scale).\nAlternatives: GraphQL (client asks for exactly the fields it wants from one endpoint), RPC/tRPC (call functions).",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Glossary/REST", label: "MDN: REST" }
+  },
+  {
+    id: "web-storage-cookies",
+    deck: "Web basics",
+    added: "2026-12-30",
+    q: "Cookies vs localStorage vs sessionStorage?",
+    a: "Cookies: small, sent to the server with EVERY request, can be HttpOnly (JS can't read them). Used for sessions/auth.\nlocalStorage: ~5MB, stays until cleared, JS only, never sent to the server.\nsessionStorage: like localStorage but cleared when the tab closes.",
+    more: "Storing auth tokens in localStorage means any XSS (injected script) can steal them; an HttpOnly, Secure, SameSite cookie is safer.\nlocalStorage only stores strings: JSON.stringify to save, JSON.parse to read (and wrap in try/catch). This flashcard app saves your progress that way.",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API", label: "MDN: Web Storage API" }
+  },
+  {
+    id: "web-cors",
+    deck: "Web basics",
+    added: "2026-12-30",
+    q: "What is CORS, and how do you fix a CORS error?",
+    a: "The browser blocks JS on one origin (domain + port + protocol) from reading responses from another, unless that server says it's allowed with `Access-Control-Allow-Origin`.\nThe fix is on the SERVER (add the header), not in your frontend code.",
+    more: "It's a browser rule: curl and backend-to-backend calls don't care about CORS.\nFor some requests (e.g. with JSON body or custom headers) the browser first sends an OPTIONS \"preflight\" to ask permission.\nIn dev, a proxy (Vite/Next dev server) makes the request look same-origin.",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS", label: "MDN: CORS" }
+  },
+  {
+    id: "web-xss-csrf",
+    deck: "Web basics",
+    added: "2026-12-30",
+    q: "XSS vs CSRF?",
+    a: "XSS: an attacker gets their script to run on YOUR page (e.g. unescaped user input in HTML). Defend: escape output, avoid innerHTML / dangerouslySetInnerHTML.\nCSRF: another site makes the user's browser send a request to your site with their cookies. Defend: SameSite cookies, CSRF tokens.",
+    more: "React escapes text in JSX by default, so `{userInput}` is safe; dangerouslySetInnerHTML is where XSS creeps back in.\nSQL injection is the server-side cousin: never build SQL by string concatenation, use parameterised queries.",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS", label: "MDN: Cross-site scripting (XSS)" }
+  },
+  {
+    id: "cs-stack-vs-heap",
+    deck: "CS basics",
+    added: "2026-12-30",
+    q: "Call stack vs heap memory?",
+    a: "Call stack: one frame per running function call (its local variables), pushed on call and popped on return. Small and ordered.\nHeap: big unordered area where objects and arrays live; freed by the garbage collector when nothing references them anymore.",
+    more: "Too-deep recursion fills the stack → \"Maximum call stack size exceeded\".\nMemory leak in JS = something still references objects you no longer need (forgotten listeners, timers, growing global arrays/caches), so the GC can't free them.\nThe call stack is also what you see in an error's stack trace.",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management", label: "MDN: Memory management" }
+  },
+  {
+    id: "cs-process-vs-thread",
+    deck: "CS basics",
+    added: "2026-12-30",
+    q: "Process vs thread?",
+    a: "Process: a running program with its OWN memory. Processes are isolated from each other.\nThread: a line of execution inside a process; threads SHARE the process's memory (fast to share data, but needs care: race conditions).",
+    more: "Concurrency = juggling several tasks (taking turns); parallelism = actually running at the same moment on multiple cores.\nJS runs your code on one thread and gets concurrency from the event loop. For real parallel work: Web Workers (browser), worker_threads or multiple processes (Node).\nRace condition: the result depends on timing, e.g. two requests reading then writing the same counter.",
+    link: { url: "https://en.wikipedia.org/wiki/Thread_(computing)", label: "Wikipedia: Thread (computing)" }
+  },
+  {
+    id: "cs-compiled-vs-interpreted",
+    deck: "CS basics",
+    added: "2026-12-30",
+    q: "Compiled vs interpreted, and where does JS fit?",
+    a: "Compiled: translated to machine code before running (C, Go, Rust). Interpreted: read and run line by line.\nJS is JIT-compiled: the engine (V8) starts interpreting, then compiles hot code to fast machine code while it runs.\nTypeScript is transpiled to JavaScript first.",
+    more: "Transpile = translate source to other source (TS → JS, modern JS → older JS). Compile usually means down to machine code or bytecode.\nV8 powers both Chrome and Node.js.",
+    link: { url: "https://en.wikipedia.org/wiki/Just-in-time_compilation", label: "Wikipedia: Just-in-time compilation" }
+  },
+  {
+    id: "cs-queue-vs-stack",
+    deck: "CS basics",
+    added: "2026-12-30",
+    q: "Queue vs stack, and where do you see each?",
+    a: "Stack = LIFO (last in, first out): undo history, the call stack, matching brackets, DFS.\nQueue = FIFO (first in, first out): task queues in the event loop, print jobs, BFS.",
+    more: "In JS a stack is an array with push/pop (both O(1)).\nA queue with push/shift works, but shift is O(n) because every item moves down. For big queues, keep a head index instead of shifting.\nPriority queue / heap: always gives you the smallest (or largest) item next, O(log n) per operation.",
+    link: { url: "https://en.wikipedia.org/wiki/Queue_(abstract_data_type)", label: "Wikipedia: Queue" }
+  },
+  {
+    id: "cs-binary-search",
+    deck: "CS basics",
+    added: "2026-12-30",
+    q: "Binary search: when can you use it, and how does it work?",
+    a: "Only on SORTED data. Look at the middle: if the target is smaller go left, else go right. Halve each step → O(log n).",
+    code: "let lo = 0, hi = arr.length - 1;\nwhile (lo <= hi) {\n  const mid = Math.floor((lo + hi) / 2);\n  if (arr[mid] === target) return mid;\n  if (arr[mid] < target) lo = mid + 1;\n  else hi = mid - 1;\n}\nreturn -1;",
+    more: "Classic bugs: `lo < hi` vs `lo <= hi`, and forgetting the +1/-1 (infinite loop).\nA million items takes only about 20 steps.\nIt also works on \"answers\": find the smallest X that works, when bigger X always works too.",
+    link: { url: "https://en.wikipedia.org/wiki/Binary_search", label: "Wikipedia: Binary search" }
+  },
+  {
+    id: "cs-git-merge-rebase",
+    deck: "CS basics",
+    added: "2026-12-30",
+    q: "git merge vs rebase?",
+    a: "Merge: joins two branches with a merge commit; keeps history exactly as it happened.\nRebase: replays your commits on top of the other branch, giving a straight line of history, but rewrites your commits (new hashes).\nNever rebase commits other people already pulled.",
+    more: "After rebasing a branch you already pushed, you need `git push --force-with-lease` (safer than --force: it refuses if someone else pushed).\nSquash merge: all of a PR's commits become one commit on main.",
+    link: { url: "https://git-scm.com/book/en/v2/Git-Branching-Rebasing", label: "Pro Git: Rebasing" }
   }
 ];
