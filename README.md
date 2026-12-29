@@ -1,0 +1,51 @@
+# Flashcards
+
+Interview practice flashcards with simple spaced repetition. A plain static site: no build step and no dependencies.
+
+## Open it
+
+- **On your computer:** double-click `index.html`.
+- **Online:** the GitHub Pages URL for this repo.
+
+Progress is saved in your browser's `localStorage`, so each browser and device keeps its own progress. Clearing site data resets it.
+
+## How reviewing works
+
+1. A question is shown. Click the card, or press **Space**, to see the answer.
+2. Press **Again** (key **1**) or **Got it** (key **2**).
+
+Each card sits in a box (Leitner system):
+
+| Box | After "Got it", next due in |
+|---|---|
+| 0 (new) | due now |
+| 1 | 1 day |
+| 2 | 3 days |
+| 3 | 7 days |
+| 4 | 14 days |
+| 5 | 30 days (stays here) |
+
+**Again** sends the card back to box 0 and to the end of today's queue.
+
+Use the deck menu to review a single deck. **Browse all** lists every card with its answer, for quick rereading.
+
+## Add cards
+
+Append new cards to the **end** of the array in `cards.js`:
+
+```js
+{
+  id: "lc20-valid-parentheses",   // unique, never change it later
+  deck: "Problems",               // Big O, Stacks, Problems, JS / Node or Interview
+  added: "2026-12-30",            // YYYY-MM-DD
+  q: "The question",
+  a: "The answer.\nNewlines are fine.",
+  code: "optional code, shown in a monospace block on the back"
+},
+```
+
+- Progress is saved by `id`. Changing an existing card's `id` resets its progress, so don't.
+- New cards appear as **new** the next time the page loads. Existing progress is kept.
+- Text in `backticks` inside `q` or `a` shows as inline code.
+
+Then commit and push. Pages updates within a minute or two.

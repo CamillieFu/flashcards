@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcards</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f7f7f8; --fg: #1d1d1f; --muted: #6b6b72; --card: #ffffff; --line: #dcdce1;
+    --accent: #2563eb; --again: #b42318; --good: #15803d; --code-bg: #f0f0f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141416; --fg: #ececf0; --muted: #9b9ba3; --card: #1e1e22; --line: #36363d;
+      --accent: #7aa7ff; --again: #ff8a80; --good: #5ad58a; --code-bg: #2a2a30;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 16px 16px 48px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 14px; }
+  h1 { font-size: 1.3rem; margin: 0; }
+  .counts { color: var(--muted); font-size: .95rem; }
+  .counts b { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  select, button { font: inherit; color: inherit; }
+  select { min-height: 48px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); flex: 1 1 160px; }
+  button { min-height: 48px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); cursor: pointer; touch-action: manipulation; }
+  button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tabs { display: flex; gap: 8px; flex: 1 1 220px; }
+  .tabs button { flex: 1; }
+  .tabs button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .card.clickable { cursor: pointer; }
+  .meta { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .q { font-size: 1.15rem; font-weight: 600; margin: 8px 0 0; }
+  .a { margin: 16px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
+  .q, .a { white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre { background: var(--code-bg); padding: 12px 14px; border-radius: 10px; overflow-x: auto; margin: 14px 0 0; font-size: .85rem; line-height: 1.5; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; }
+  .q code, .a code { background: var(--code-bg); padding: 1px 5px; border-radius: 5px; }
+  .reveal { width: 100%; margin-top: 18px; }
+  .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+  .grade button { min-height: 56px; font-weight: 600; }
+  .grade small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
+  .again { color: var(--again); border-color: var(--again); }
+  .good { color: var(--good); border-color: var(--good); }
+  .hint { color: var(--muted); font-size: .85rem; text-align: center; margin: 12px 0 0; }
+  @media (hover: none) { .hint { display: none; } }
+  .done { text-align: center; padding: 36px 20px; }
+  .done h2 { margin: 0 0 8px; font-size: 1.2rem; }
+  .done p { margin: 0; color: var(--muted); }
+  .list .card { margin-bottom: 12px; }
+  .list-summary { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Flashcards</h1>
+    <div class="counts" id="counts"></div>
+  </header>
+  <div class="controls">
+    <select id="deck" aria-label="Deck"></select>
+    <div class="tabs" role="group" aria-label="View">
+      <button type="button" id="tab-review" aria-pressed="true">Review</button>
+      <button type="button" id="tab-browse" aria-pressed="false">Browse all</button>
+    </div>
+  </div>
+  <section id="view" aria-live="polite"></section>
+</main>
+
+<script src="cards.js"></script>
+<script>
+"use strict";
+
+const STORAGE_KEY = "flashcards-progress-v1";
+// After "Got it", a card in box N is next due in INTERVAL_DAYS[N - 1] days.
+const INTERVAL_DAYS = [1, 3, 7, 14, 30];
+const DECK_ORDER = ["Big O", "Stacks", "Problems", "JS / Node", "Interview"];
+
+const cards = Array.isArray(window.CARDS) ? window.CARDS : [];
+const progress = loadProgress();
+const state = { deck: "All", view: "review", queue: [], revealed: false };
+
+const $counts = document.getElementById("counts");
+const $deck = document.getElementById("deck");
+const $view = document.getElementById("view");
+const $tabReview = document.getElementById("tab-review");
+const $tabBrowse = document.getElementById("tab-browse");
+
+function loadProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    return saved && typeof saved === "object" ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  } catch {
+    // Storage blocked (private mode, file:// in some browsers): keep going in memory.
+  }
+}
+
+// Local calendar date as YYYY-MM-DD, so string comparison orders dates correctly.
+function localDate(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+const inDeck = (card) => state.deck === "All" || card.deck === state.deck;
+const isNew = (card) => !progress[card.id];
+const isDue = (card) => !isNew(card) && progress[card.id].due <= localDate();
+
+function buildQueue() {
+  const visible = cards.filter(inDeck);
+  state.queue = [...visible.filter(isDue), ...visible.filter(isNew)];
+  state.revealed = false;
+}
+
+function grade(gotIt) {
+  const card = state.queue.shift();
+  if (gotIt) {
+    const box = Math.min((progress[card.id]?.box ?? 0) + 1, INTERVAL_DAYS.length);
+    progress[card.id] = { box, due: localDate(INTERVAL_DAYS[box - 1]) };
+  } else {
+    progress[card.id] = { box: 0, due: localDate() };
+    state.queue.push(card);
+  }
+  saveProgress();
+  state.revealed = false;
+  render();
+}
+
+function reveal() {
+  state.revealed = true;
+  render();
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// Text in `backticks` becomes inline code. Built with text nodes, never innerHTML.
+function richText(node, text) {
+  String(text).split("`").forEach((part, i) => {
+    node.append(i % 2 === 1 ? el("code", "", part) : document.createTextNode(part));
+  });
+  return node;
+}
+
+function codeBlock(code) {
+  const pre = el("pre");
+  pre.append(el("code", "", code));
+  return pre;
+}
+
+function daysLabel(days) {
+  return days === 1 ? "1 day" : `${days} days`;
+}
+
+function cardStatus(card) {
+  const p = progress[card.id];
+  if (!p) return "new";
+  return p.due <= localDate() ? `box ${p.box} · due now` : `box ${p.box} · due ${p.due}`;
+}
+
+function renderCounts() {
+  const visible = cards.filter(inDeck);
+  const due = visible.filter(isDue).length;
+  const fresh = visible.filter(isNew).length;
+  $counts.innerHTML = "";
+  $counts.append(
+    el("b", "", String(due)), " due · ",
+    el("b", "", String(fresh)), " new · ",
+    el("b", "", String(visible.length)), " total"
+  );
+}
+
+function renderDone() {
+  const visible = cards.filter(inDeck);
+  const box = el("div", "card done");
+  if (visible.length === 0) {
+    box.append(el("h2", "", "No cards here"), el("p", "", "This deck is empty."));
+    return box;
+  }
+  const upcoming = visible.map((c) => progress[c.id]?.due).filter(Boolean).sort();
+  const next = upcoming[0];
+  const tomorrow = localDate(1);
+  const when = !next ? "" : next === tomorrow ? `tomorrow (${next})` : next;
+  box.append(
+    el("h2", "", "All done for today 🎉"),
+    el("p", "", when ? `Next card is due ${when}.` : "Nothing scheduled yet.")
+  );
+  return box;
+}
+
+function renderReview() {
+  const card = state.queue[0];
+  if (!card) return renderDone();
+
+  const box = el("div", "card");
+  const meta = el("div", "meta");
+  meta.append(el("span", "", card.deck), el("span", "", `${state.queue.length} left`));
+  box.append(meta, richText(el("p", "q"), card.q));
+
+  if (!state.revealed) {
+    box.classList.add("clickable");
+    box.addEventListener("click", reveal);
+    box.append(el("button", "reveal", "Show answer"));
+    const wrap = el("div");
+    wrap.append(box, el("p", "hint", "Space: show answer"));
+    return wrap;
+  }
+
+  box.append(richText(el("div", "a"), card.a));
+  if (card.code) box.append(codeBlock(card.code));
+
+  const nextBox = Math.min((progress[card.id]?.box ?? 0) + 1, INTERVAL_DAYS.length);
+  const again = el("button", "again", "Again");
+  again.append(el("small", "", "see it again today"));
+  again.addEventListener("click", () => grade(false));
+  const good = el("button", "good", "Got it");
+  good.append(el("small", "", `next in ${daysLabel(INTERVAL_DAYS[nextBox - 1])}`));
+  good.addEventListener("click", () => grade(true));
+  const buttons = el("div", "grade");
+  buttons.append(again, good);
+  box.append(buttons);
+
+  const wrap = el("div");
+  wrap.append(box, el("p", "hint", "1: Again · 2: Got it"));
+  return wrap;
+}
+
+function renderBrowse() {
+  const visible = cards.filter(inDeck);
+  const list = el("div", "list");
+  list.append(el("p", "list-summary", `${visible.length} cards`));
+  visible.forEach((card) => {
+    const box = el("div", "card");
+    const meta = el("div", "meta");
+    meta.append(el("span", "", card.deck), el("span", "", cardStatus(card)));
+    box.append(meta, richText(el("p", "q"), card.q), richText(el("div", "a"), card.a));
+    if (card.code) box.append(codeBlock(card.code));
+    list.append(box);
+  });
+  return list;
+}
+
+function render() {
+  renderCounts();
+  $tabReview.setAttribute("aria-pressed", String(state.view === "review"));
+  $tabBrowse.setAttribute("aria-pressed", String(state.view === "browse"));
+  $view.replaceChildren(state.view === "review" ? renderReview() : renderBrowse());
+}
+
+function setupDeckFilter() {
+  const extra = [...new Set(cards.map((c) => c.deck))].filter((d) => !DECK_ORDER.includes(d));
+  ["All", ...DECK_ORDER, ...extra].forEach((deck) => {
+    const option = el("option", "", deck);
+    option.value = deck;
+    $deck.append(option);
+  });
+  $deck.addEventListener("change", () => {
+    state.deck = $deck.value;
+    buildQueue();
+    render();
+  });
+}
+
+function setView(view) {
+  if (view === state.view) return;
+  state.view = view;
+  if (view === "review") buildQueue();
+  render();
+  window.scrollTo(0, 0);
+}
+
+$tabReview.addEventListener("click", () => setView("review"));
+$tabBrowse.addEventListener("click", () => setView("browse"));
+
+document.addEventListener("keydown", (e) => {
+  if (state.view !== "review" || !state.queue.length) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target === $deck) return;
+  if (e.key === " ") {
+    e.preventDefault();
+    if (!state.revealed) reveal();
+  } else if (state.revealed && e.key === "1") {
+    grade(false);
+  } else if (state.revealed && e.key === "2") {
+    grade(true);
+  }
+});
+
+if (cards.length === 0) {
+  $view.append(el("div", "card done", "No cards found. Check that cards.js is next to index.html."));
+} else {
+  setupDeckFilter();
+  buildQueue();
+  render();
+}
+</script>
+</body>
+</html>
