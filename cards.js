@@ -520,11 +520,12 @@ window.CARDS = [
   },
   {
     id: "oop-interface-vs-class-ts",
-    deck: "OOP",
+    deck: "TypeScript",
     added: "2026-12-29",
-    q: "In TypeScript, interface vs class?",
-    a: "An interface only describes a shape. It's type checking only and disappears when compiled.\nA class is real runtime code: a constructor, methods, `new`. A class can `implements` an interface.\nUse `type` for unions like \"a\" | \"b\".",
-    more: "TypeScript checks shapes, not names (structural typing): any object with the right properties fits an interface, even if it never says `implements`.\nInterfaces can be extended and merged. `type` can also describe unions, tuples and mapped types.\nBecause interfaces disappear at runtime, you can't check `x instanceof SomeInterface`.",
+    q: "type alias vs interface: what can each do that the other can't?",
+    a: "Interface only: declaration merging (declare it twice → one combined type), and `extends` reports conflicting properties as an error.\nType only: unions, tuples, aliases for primitives, mapped and conditional types.\nBoth: describe object shapes, can be extended (`extends` vs `&`), and a class can `implements` either one.",
+    code: "interface User { id: string }\ninterface User { name: string }  // merged → { id; name }\n\ntype Status = \"loading\" | \"error\" | \"done\";        // union: type only\ntype ReadOnly<T> = { readonly [K in keyof T]: T[K] }; // mapped: type only",
+    more: "Merging is how you add fields to library types, e.g. `interface Window { myGlobal: string }`. It's also a trap: two interfaces with the same name in one scope silently combine.\nConflicts: `interface B extends A` with a clashing property type is a compile error. `type B = A & { id: number }` when A has `id: string` silently gives `id: never`, so you only find out later.\nA class can implement a type alias only if it's an object type, not a union.\nBoth disappear at runtime, so `x instanceof User` doesn't work for either (unlike a class, which is real code).\nInterview line: \"interface for object shapes, especially public or extendable ones; type for unions, tuples and type transformations. Mostly a team convention.\"",
     link: { url: "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#differences-between-type-aliases-and-interfaces", label: "TypeScript handbook: type aliases vs interfaces" }
   },
   {
@@ -805,15 +806,6 @@ window.CARDS = [
     a: "Type checking BEFORE the code runs: typos, wrong arguments and missing null checks show up in the editor, not in production.\nTypes are erased when compiled, so there's zero runtime checking.",
     more: "Because types disappear at runtime, data from an API is NOT checked just because you wrote `as User`. Validate it (e.g. with zod) if you don't trust it.\nOther wins: autocomplete, safer refactors (rename a field and see every place that breaks), and types as documentation.",
     link: { url: "https://www.typescriptlang.org/docs/handbook/typescript-from-scratch.html", label: "TS Handbook: TypeScript for JS programmers" }
-  },
-  {
-    id: "ts-type-vs-interface",
-    deck: "TypeScript",
-    added: "2026-12-30",
-    q: "type vs interface?",
-    a: "Both describe object shapes and mostly work the same.\ninterface: can be extended and merged (declared twice → combined). type: can also do unions (`\"a\" | \"b\"`), tuples and mapped types.\nPick one style per codebase; many teams use type for everything.",
-    more: "Extending: `interface B extends A {}` vs `type B = A & { extra: string }`.\nUnions need type: `type Status = \"loading\" | \"error\" | \"done\"`.\nGood to say in an interview: \"interface for public object shapes that might be extended, type for unions and anything else.\"",
-    link: { url: "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#differences-between-type-aliases-and-interfaces", label: "TS Handbook: type vs interface" }
   },
   {
     id: "ts-any-vs-unknown",
