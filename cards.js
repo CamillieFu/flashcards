@@ -598,8 +598,11 @@ window.CARDS = [
     id: "oop-instance-vs-inheritance",
     deck: "OOP",
     added: "2026-12-29",
-    q: "Instance vs inheritance?",
-    a: "Instance = object made from a class (new X()).\nInheritance = new class based on another (class B extends A), can add/override."
+    q: "Class, instance, inheritance: how do they relate?",
+    a: "Class = the blueprint. Instance = one object made from it (`new Dog()`). Inheritance = a class built on another class (`class Dog extends Animal`), reusing its methods and adding or overriding some.\nThey're not alternatives: an instance of Dog is also an instance of Animal.",
+    code: "class Animal { speak() { return \"...\"; } }\nclass Dog extends Animal { speak() { return \"Woof\"; } } // inheritance\n\nconst rex = new Dog();      // instance\nrex instanceof Dog;         // true\nrex instanceof Animal;      // true (via inheritance)",
+    more: "Instance is about OBJECTS (one thing made from a class). Inheritance is about CLASSES (one class based on another).\nThe pairs interviewers really compare: class vs instance, and inheritance vs composition (see the composition card).\n`super(...)` calls the parent's constructor, and `super.method()` calls the parent's version of an overridden method.",
+    link: { url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/extends", label: "MDN: extends" }
   },
   {
     id: "oop-four-pillars",
