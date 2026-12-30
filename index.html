@@ -394,6 +394,7 @@ function renderDone() {
 function renderCard(card) {
   const box = el("div", state.revealed ? "flashcard revealed" : "flashcard");
   box.append(el("span", "card-deck", card.deck), richText(el("p", "q"), card.q));
+  if (card.qcode) box.append(codeBlock(card.qcode));
 
   if (!state.revealed) {
     const input = el("textarea", "answer-input");
@@ -509,7 +510,9 @@ function renderBrowse() {
     const entry = el("article", "row entry");
     const meta = el("div", "entry-meta");
     meta.append(el("span", "", card.deck), el("span", "", cardStatus(card)));
-    entry.append(meta, richText(el("p", "q"), card.q), richText(el("p", "a"), card.a));
+    entry.append(meta, richText(el("p", "q"), card.q));
+    if (card.qcode) entry.append(codeBlock(card.qcode));
+    entry.append(richText(el("p", "a"), card.a));
     if (card.code) entry.append(codeBlock(card.code));
     entry.append(...learnMore(card, { open: false }));
     sheet.append(entry);

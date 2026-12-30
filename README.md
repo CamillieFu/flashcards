@@ -42,6 +42,7 @@ Append new cards to the **end** of the array in `cards.js`:
   deck: "Problems",               // an existing deck name, or a new one
   added: "2026-12-30",            // YYYY-MM-DD
   q: "The question",
+  qcode: "optional code that is part of the question, shown on the front",
   a: "The answer.\nNewlines are fine.",
   code: "optional code, shown in a monospace block on the back",
   more: "optional longer explanation, behind 'Explain in more detail'",

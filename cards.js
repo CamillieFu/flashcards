@@ -183,7 +183,7 @@ window.CARDS = [
     added: "2026-12-29",
     q: "What does this print?",
     a: "A D C B.\nNormal code first (A, D), then microtasks (the promise → C), then macrotasks (the timer → B). setTimeout(…, 0) means 'after everything already waiting', not 'now'.",
-    code: "console.log('A');\nsetTimeout(() => console.log('B'), 0);\nPromise.resolve().then(() => console.log('C'));\nconsole.log('D');",
+    qcode: "console.log('A');\nsetTimeout(() => console.log('B'), 0);\nPromise.resolve().then(() => console.log('C'));\nconsole.log('D');",
     more: "Step by step: A prints. setTimeout schedules B as a macrotask. The promise schedules C as a microtask. D prints. The current code is finished, so ALL microtasks run (C). Only then does the next macrotask run (B).\nCode after `await` counts as a microtask too.",
     link: { url: "https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide", label: "MDN: Using microtasks" }
   },
@@ -191,9 +191,10 @@ window.CARDS = [
     id: "node-nexttick",
     deck: "JS / Node",
     added: "2026-12-29",
-    q: "Where does process.nextTick run compared with promises and setTimeout?",
-    a: "Before promise microtasks. Order: normal code → process.nextTick → promise .then / after await → setTimeout / I/O.\nRarely needed in app code.",
-    more: "process.nextTick is Node-only. Its queue is emptied before the promise queue, every time the current operation finishes.\nIf nextTick callbacks keep scheduling more nextTicks, nothing else ever runs: it can starve I/O.\nIn app code, prefer queueMicrotask or a promise.",
+    q: "In Node, what order do these print in?",
+    qcode: "console.log('1');\nsetTimeout(() => console.log('timeout'), 0);\nPromise.resolve().then(() => console.log('promise'));\nprocess.nextTick(() => console.log('nextTick'));\nconsole.log('2');",
+    a: "1, 2, nextTick, promise, timeout.\nNormal code → process.nextTick → promise .then (and code after await) → setTimeout / I/O.",
+    more: "All of these run on the same main thread. The difference is only WHICH QUEUE they wait in, and the event loop empties the queues in that order.\nprocess.nextTick is Node-only. Its queue is emptied before the promise queue, every time the current operation finishes.\n(In an ES module the top level itself runs as a promise job, so there the promise can print before nextTick. The order above is for a normal CommonJS script.) Its queue is emptied before the promise queue, every time the current operation finishes.\nIf nextTick callbacks keep scheduling more nextTicks, nothing else ever runs: it can starve I/O.\nIn app code, prefer queueMicrotask or a promise.",
     link: { url: "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick", label: "Node.js docs: The event loop, timers and process.nextTick()" }
   },
   {
@@ -210,7 +211,7 @@ window.CARDS = [
     deck: "JS / Node",
     added: "2026-12-29",
     q: "Is Node single-threaded?",
-    a: "Your JavaScript runs on one thread. Under the hood, Node (libuv) uses a thread pool for things like file I/O, DNS and crypto.",
+    a: "Yes for your code, no for Node as a whole.\nYour JavaScript runs on one thread. Under the hood, Node (libuv) uses a thread pool for things like file I/O, DNS and crypto.",
     more: "A good interview answer: \"My JavaScript runs on one main thread, so I never need locks between my own callbacks. But Node isn't only one thread: libuv runs file system work, DNS and some crypto on a thread pool (4 threads by default), and I can start more with worker_threads.\"",
     link: { url: "https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop", label: "Node.js docs: Don't block the event loop" }
   },
