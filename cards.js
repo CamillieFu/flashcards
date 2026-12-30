@@ -1043,5 +1043,97 @@ window.CARDS = [
     a: "Merge: joins two branches with a merge commit; keeps history exactly as it happened.\nRebase: replays your commits on top of the other branch, giving a straight line of history, but rewrites your commits (new hashes).\nNever rebase commits other people already pulled.",
     more: "After rebasing a branch you already pushed, you need `git push --force-with-lease` (safer than --force: it refuses if someone else pushed).\nSquash merge: all of a PR's commits become one commit on main.",
     link: { url: "https://git-scm.com/book/en/v2/Git-Branching-Rebasing", label: "Pro Git: Rebasing" }
+  },
+  {
+    id: "hash-o1-buckets",
+    deck: "Hash maps",
+    added: "2026-12-30",
+    q: "Why is hash map lookup ~O(1)?",
+    a: "The key is hashed straight to a bucket index (hash % capacity), so it doesn't search.\nAverage O(1); worst case O(n) if all keys collide into one bucket."
+  },
+  {
+    id: "hash-count-as-you-go",
+    deck: "Hash maps",
+    added: "2026-12-30",
+    q: "Count-as-you-go template in TS?",
+    a: "Add first, THEN compare to k.",
+    code: "const n = (map.get(key) ?? 0) + 1;\nmap.set(key, n);\nif (n === k) return ...;"
+  },
+  {
+    id: "hash-add-then-compare",
+    deck: "Hash maps",
+    added: "2026-12-30",
+    q: "Why \"add first, then compare\"?",
+    a: "Checking before adding forces k-1 / k-2 comparisons and misses edge cases (k = 1 was never detected)."
+  },
+  {
+    id: "hash-plus-equals-bug",
+    deck: "Hash maps",
+    added: "2026-12-30",
+    q: "`x += (x || 0) + qty`: what's wrong?",
+    a: "`+=` already adds x, so it's x + x + qty. First time: undefined + … = NaN.\nUse plain `=`: `x = (x ?? 0) + qty`."
+  },
+  {
+    id: "js-nullish-vs-or-default",
+    deck: "JS / Node",
+    added: "2026-12-30",
+    q: "`??` vs `||` for defaults?",
+    a: "`??` replaces only null/undefined. `||` also replaces 0, '' and NaN.\nUse `??` for \"default only if missing\" (e.g. qty 0 must stay 0)."
+  },
+  {
+    id: "hash-set-of-objects",
+    deck: "Hash maps",
+    added: "2026-12-30",
+    q: "Why does `new Set<Customer>()` overcount when every order has a new customer object?",
+    a: "Set/Map compare objects by reference, not contents: `{id:\"c1\"} !== {id:\"c1\"}`.\nKey by the primitive id string instead."
+  },
+  {
+    id: "hash-safe-nested-lookup",
+    deck: "Hash maps",
+    added: "2026-12-30",
+    q: "Safe nested lookup that returns 0 when missing?",
+    a: "`map.get(customerId)?.get(sku) ?? 0`\n(or `obj[id]?.[sku] ?? 0` for Records)"
+  },
+  {
+    id: "hash-map-over-record",
+    deck: "Hash maps",
+    added: "2026-12-30",
+    q: "Map vs plain object (Record) for algorithm work?",
+    a: "Prefer Map: any key type, `.has()`, `.size`, insertion order, no clashes with keys like \"__proto__\"."
+  },
+  {
+    id: "hash-review-question",
+    deck: "Hash maps",
+    added: "2026-12-30",
+    q: "Key question when reviewing hash map code?",
+    a: "What does this lookup return when the key is missing, or isn't the \"same\" key?"
+  },
+  {
+    id: "hash-nested-shape",
+    deck: "Hash maps",
+    added: "2026-12-30",
+    q: "How to stop nested objects/maps confusing you?",
+    a: "Write the shape out with real values (c1 → { A: 3, B: 0 }), and pull each level into a named variable (one lookup per line)."
+  },
+  {
+    id: "ts-return-null-after-loop",
+    deck: "TypeScript",
+    added: "2026-12-30",
+    q: "You `return` from inside a loop. What do you need after the loop?",
+    a: "A return for \"not found\" (e.g. `return null`).\nOtherwise the function falls off the end and returns undefined. TS error 2366: \"Function lacks ending return statement\"."
+  },
+  {
+    id: "hash-reach-at-least-k",
+    deck: "Hash maps",
+    added: "2026-12-30",
+    q: "Totals jump by qty (2, 5…). Check `=== k` or `>= k`?",
+    a: "`>= k`: a jump can skip past k exactly.\nIt still fires only once if you return on the first hit."
+  },
+  {
+    id: "habit-run-all-examples",
+    deck: "Interview",
+    added: "2026-12-30",
+    q: "Before saying \"done\" in a coding test?",
+    a: "Run ALL given examples, plus edge cases: k = 1, nobody qualifies, empty input, zero values, duplicates."
   }
 ];
